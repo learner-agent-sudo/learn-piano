@@ -1,0 +1,100 @@
+// Draws a Song with VexFlow and lets the practice screen highlight notes.
+import { Accidental, Annotation, Beam, Dot, Formatter, Renderer, Stave, StaveNote, Voice } from 'vexflow/bravura';
+import { splitIntoBars, type Song } from '../music/song';
+import { toVexKey } from '../music/theory';
+
+const DURATIONS: Record<string, string> = {
+  '4': 'w', '3': 'h', '2': 'h', '1.5': 'q', '1': 'q', '0.75': '8', '0.5': '8', '0.25': '16',
+};
+const DOTTED = new Set(['3', '1.5', '0.75']);
+
+export type NoteState = 'current' | 'done' | 'wrong';
+
+export interface ScoreOptions {
+  showFingers?: boolean;
+  showNoteNames?: boolean;
+}
+
+export class ScoreView {
+  /** SVG group of each playable (non-rest) note, in order. */
+  private els: SVGElement[] = [];
+
+  constructor(private host: HTMLElement, private song: Song, private opts: ScoreOptions = {}) {}
+
+  async render(): Promise<void> {
+    if (document.fonts) await document.fonts.ready;
+    const { song } = this;
+    this.host.innerHTML = '';
+    this.els = [];
+    const width = Math.max(320, this.host.clientWidth || 800);
+    const barsPerLine = width < 500 ? 2 : width < 900 ? 3 : 4;
+    const bars = splitIntoBars(song.notes, song.beatsPerBar);
+    const lines = Math.ceil(bars.length / barsPerLine);
+    const lineH = 130;
+    const renderer = new Renderer(this.host as HTMLDivElement, Renderer.Backends.SVG);
+    renderer.resize(width, lines * lineH + 20);
+    const ctx = renderer.getContext();
+    const left = 10;
+
+    bars.forEach((bar, b) => {
+      const line = Math.floor(b / barsPerLine);
+      const col = b % barsPerLine;
+      const first = col === 0;
+      const clefW = 60; // extra room for the clef at the start of each line
+      const barW = (width - left * 2 - clefW) / barsPerLine;
+      const x = left + (first ? 0 : clefW + col * barW);
+      const stave = new Stave(x, 20 + line * lineH, barW + (first ? clefW : 0));
+      if (first) stave.addClef(song.clef);
+      if (b === 0) stave.addTimeSignature(`${song.beatsPerBar}/4`);
+      if (b === bars.length - 1) stave.setEndBarType(3); // final double bar
+      stave.setContext(ctx).draw();
+
+      const notes = bar.map((n) => this.makeNote(n.pitch, n.beats, n.finger));
+      const voice = new Voice({ numBeats: song.beatsPerBar, beatValue: 4 }).setStrict(false);
+      voice.addTickables(notes);
+      new Formatter().joinVoices([voice]).formatToStave([voice], stave);
+      const beams = Beam.generateBeams(notes);
+      voice.draw(ctx, stave);
+      beams.forEach((bm) => bm.setContext(ctx).draw());
+      bar.forEach((n, i) => {
+        if (n.pitch === 'rest') return;
+        const el = notes[i].getSVGElement();
+        if (el) this.els.push(el);
+      });
+    });
+  }
+
+  private makeNote(pitch: string, beats: number, finger?: number): StaveNote {
+    const key = String(beats);
+    const dur = DURATIONS[key];
+    if (!dur) throw new Error(`Unsupported note length: ${beats} beats`);
+    const rest = pitch === 'rest';
+    const note = new StaveNote({
+      keys: [rest ? (this.song.clef === 'bass' ? 'd/3' : 'b/4') : toVexKey(pitch)],
+      duration: dur + (DOTTED.has(key) ? 'd' : '') + (rest ? 'r' : ''),
+      clef: this.song.clef,
+      autoStem: true,
+    });
+    if (DOTTED.has(key)) Dot.buildAndAttach([note], { all: true });
+    if (!rest && /[#b]/.test(pitch.slice(1, 2))) note.addModifier(new Accidental(pitch[1]), 0);
+    if (!rest && finger && this.opts.showFingers !== false) {
+      note.addModifier(new Annotation(String(finger)).setVerticalJustification(Annotation.VerticalJustify.TOP).setFont('Arial', 13, 'bold'), 0);
+    }
+    if (!rest && this.opts.showNoteNames) {
+      note.addModifier(new Annotation(pitch.replace(/-?\d+$/, '')).setVerticalJustification(Annotation.VerticalJustify.BOTTOM).setFont('Arial', 11), 0);
+    }
+    return note;
+  }
+
+  setState(index: number, state: NoteState | null): void {
+    const el = this.els[index];
+    if (!el) return;
+    el.classList.remove('current', 'done', 'wrong');
+    if (state) el.classList.add(state);
+    if (state === 'current') el.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  get noteCount(): number {
+    return this.els.length;
+  }
+}
