@@ -16,15 +16,66 @@ export function lessonsScreen(root: HTMLElement, ctx: Ctx): void {
     h('a', { class: 'card', href }, h('span', { class: 'badge' }, `Lesson ${n}`), ' ', id ? stat(id) : '', h('h2', {}, title), h('p', { class: 'muted' }, text));
   root.append(
     h('h1', {}, 'Lessons'),
+    h('p', { class: 'muted' }, 'Go in order. A few minutes a day works better than one long session.'),
     h('div', { class: 'grid' },
-      card(0, '#/lesson/position', 'Hand position and posture', 'How to sit, how to shape your hand, and where each finger goes.'),
-      card(1, '#/lesson/keyboard', 'Find the keys', 'Black keys come in groups of 2 and 3. Learn C, D, E… and find middle C.', 'keys'),
-      card(2, '#/lesson/fingers', 'Finger numbers', 'Thumb is 1, little finger is 5, on both hands. Drill them until it is automatic.', 'fingers'),
-      card(3, '#/lesson/reading/treble', 'Reading notes: treble clef', 'Right-hand notes from middle C up.', 'read-treble'),
-      card(4, '#/lesson/reading/bass', 'Reading notes: bass clef', 'Left-hand notes below middle C.', 'read-bass'),
-      card(5, '#/songs', 'Warm-ups and first songs', 'Five-finger warm-ups, then Hot Cross Buns and more.'),
+      card(1, '#/lesson/position', 'Hand position and posture', 'How to sit, how to shape your hand, and where each finger goes.'),
+      card(2, '#/lesson/keyboard', 'Find the keys', 'Black keys come in groups of 2 and 3. Learn C, D, E… and find middle C.', 'keys'),
+      card(3, '#/lesson/fingers', 'Finger numbers', 'Thumb is 1, little finger is 5, on both hands. Drill them until it is automatic.', 'fingers'),
+      card(4, '#/learn-reading/1', 'How to read sheet music', 'Staff, clefs, note lengths, rests, bars, sharps and flats, step by step.', 'reading-course'),
+      card(5, '#/lesson/reading/treble', 'Reading notes: treble clef', 'Right-hand notes from middle C up.', 'read-treble'),
+      card(6, '#/lesson/reading/bass', 'Reading notes: bass clef', 'Left-hand notes below middle C.', 'read-bass'),
+      card(7, '#/lesson/rhythm', 'Rhythm: how many beats?', 'Name the length of notes and rests.', 'rhythm'),
+      card(8, '#/exercises', 'Finger strength', 'Short daily exercises for strong, even, independent fingers.'),
+      card(9, '#/songs', 'Warm-ups and first songs', 'Five-finger warm-ups, then Hot Cross Buns and more.'),
     ),
   );
+}
+
+export const RHYTHM_ITEMS: { pitch: string; beats: number; name: string }[] = [
+  { pitch: 'B4', beats: 4, name: 'whole note' },
+  { pitch: 'B4', beats: 3, name: 'dotted half note' },
+  { pitch: 'B4', beats: 2, name: 'half note' },
+  { pitch: 'B4', beats: 1.5, name: 'dotted quarter note' },
+  { pitch: 'B4', beats: 1, name: 'quarter note' },
+  { pitch: 'B4', beats: 0.5, name: 'eighth note' },
+  { pitch: 'rest', beats: 4, name: 'whole rest' },
+  { pitch: 'rest', beats: 2, name: 'half rest' },
+  { pitch: 'rest', beats: 1, name: 'quarter rest' },
+];
+const BEAT_LABEL: Record<number, string> = { 0.5: '½', 1: '1', 1.5: '1½', 2: '2', 3: '3', 4: '4' };
+
+export function rhythmLesson(root: HTMLElement, ctx: Ctx): void {
+  const box = h('div');
+  const feedback = h('p');
+  const tally = h('span', { class: 'muted' });
+  let item = RHYTHM_ITEMS[0], right = 0, asked = 0, locked = false;
+  const next = async () => {
+    locked = false;
+    item = pick(RHYTHM_ITEMS, item);
+    await drawSingleNote(box, item.pitch, 'treble', item.beats);
+  };
+  const answer = (beats: number) => {
+    if (locked) return;
+    locked = true;
+    const ok = beats === item.beats;
+    asked++;
+    if (ok) right++;
+    ctx.store.recordQuiz(ctx.profile.id, 'rhythm', ok);
+    feedback.className = ok ? 'feedback-ok' : 'feedback-bad';
+    feedback.textContent = `${ok ? '✓ Yes!' : '✗ No.'} A ${item.name} lasts ${BEAT_LABEL[item.beats]} beat${item.beats === 1 ? '' : 's'} (in 4/4).`;
+    tally.textContent = `${right} / ${asked} right`;
+    setTimeout(next, ok ? 900 : 2200);
+  };
+  root.append(
+    h('h1', {}, 'Rhythm: how many beats?'),
+    h('p', {}, 'How many beats does this note or rest last? (The beat is a quarter note.) Not sure? See ', h('a', { href: '#/learn-reading/5' }, 'How long is a note?'), '.'),
+    tally,
+    h('div', { class: 'card' }, box),
+    h('div', { class: 'row' }, ...Object.entries(BEAT_LABEL).sort((a, b) => Number(a[0]) - Number(b[0])).map(([v, l]) =>
+      h('button', { class: 'btn', style: 'min-width:60px;font-weight:700', onclick: () => answer(Number(v)) }, l))),
+    feedback,
+  );
+  void next();
 }
 
 /** Shared drill loop: shows a question, accepts a played or tapped note, keeps score. */

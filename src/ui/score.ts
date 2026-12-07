@@ -1,5 +1,5 @@
 // Draws a Song with VexFlow and lets the practice screen highlight notes.
-import { Accidental, Annotation, Beam, Dot, Formatter, Renderer, Stave, StaveNote, Voice } from 'vexflow/bravura';
+import { Accidental, Annotation, Beam, Dot, Formatter, Renderer, Stave, StaveConnector, StaveNote, Voice } from 'vexflow/bravura';
 import { splitIntoBars, type Song } from '../music/song';
 import { toVexKey } from '../music/theory';
 
@@ -100,7 +100,7 @@ export class ScoreView {
 }
 
 /** Draw one whole note on a short stave (for the note-reading quiz). */
-export async function drawSingleNote(host: HTMLElement, pitch: string, clef: 'treble' | 'bass'): Promise<void> {
+export async function drawSingleNote(host: HTMLElement, pitch: string, clef: 'treble' | 'bass', beats = 4): Promise<void> {
   if (document.fonts) await document.fonts.ready;
   host.replaceChildren();
   const renderer = new Renderer(host as HTMLDivElement, Renderer.Backends.SVG);
@@ -109,8 +109,36 @@ export async function drawSingleNote(host: HTMLElement, pitch: string, clef: 'tr
   ctx.scale(1.6, 1.6);
   const stave = new Stave(5, 5, 155).addClef(clef);
   stave.setContext(ctx).draw();
-  const note = new StaveNote({ keys: [toVexKey(pitch)], duration: 'w', clef });
+  const key = String(beats);
+  const dotted = DOTTED.has(key);
+  const rest = pitch === 'rest';
+  const note = new StaveNote({
+    keys: [rest ? 'b/4' : toVexKey(pitch)],
+    duration: DURATIONS[key] + (dotted ? 'd' : '') + (rest ? 'r' : ''),
+    clef, autoStem: true,
+  });
+  if (dotted) Dot.buildAndAttach([note], { all: true });
   Formatter.FormatAndDraw(ctx, stave, [note]);
   // VexFlow fixes the host's width to the drawing; centre the host itself.
+  host.style.margin = '0 auto';
+}
+
+/** Treble and bass staves joined by a brace, with the given whole notes (e.g. middle C on both). */
+export async function drawGrandStaff(host: HTMLElement, treble: string[], bass: string[]): Promise<void> {
+  if (document.fonts) await document.fonts.ready;
+  host.replaceChildren();
+  const renderer = new Renderer(host as HTMLDivElement, Renderer.Backends.SVG);
+  renderer.resize(360, 260);
+  const ctx = renderer.getContext();
+  ctx.scale(1.3, 1.3);
+  const top = new Stave(25, 0, 240).addClef('treble');
+  const bottom = new Stave(25, 90, 240).addClef('bass');
+  top.setContext(ctx).draw();
+  bottom.setContext(ctx).draw();
+  new StaveConnector(top, bottom).setType('brace').setContext(ctx).draw();
+  new StaveConnector(top, bottom).setType('singleLeft').setContext(ctx).draw();
+  const whole = (keys: string[], clef: string) => keys.map((k) => new StaveNote({ keys: [toVexKey(k)], duration: 'w', clef }));
+  if (treble.length) Formatter.FormatAndDraw(ctx, top, whole(treble, 'treble'));
+  if (bass.length) Formatter.FormatAndDraw(ctx, bottom, whole(bass, 'bass'));
   host.style.margin = '0 auto';
 }

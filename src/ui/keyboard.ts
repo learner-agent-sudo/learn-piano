@@ -92,6 +92,11 @@ export class Keyboard {
     this.el.appendChild(t);
   }
 
+  /** Highlight several keys at once (for explanations). */
+  mark(midis: number[]): void {
+    midis.forEach((m) => this.keys.get(m)?.classList.add('target'));
+  }
+
   /** Briefly show a played key as right or wrong. */
   flash(midi: number, ok: boolean): void {
     const k = this.keys.get(midi);
