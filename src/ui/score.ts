@@ -98,3 +98,19 @@ export class ScoreView {
     return this.els.length;
   }
 }
+
+/** Draw one whole note on a short stave (for the note-reading quiz). */
+export async function drawSingleNote(host: HTMLElement, pitch: string, clef: 'treble' | 'bass'): Promise<void> {
+  if (document.fonts) await document.fonts.ready;
+  host.replaceChildren();
+  const renderer = new Renderer(host as HTMLDivElement, Renderer.Backends.SVG);
+  renderer.resize(270, 190);
+  const ctx = renderer.getContext();
+  ctx.scale(1.6, 1.6);
+  const stave = new Stave(5, 5, 155).addClef(clef);
+  stave.setContext(ctx).draw();
+  const note = new StaveNote({ keys: [toVexKey(pitch)], duration: 'w', clef });
+  Formatter.FormatAndDraw(ctx, stave, [note]);
+  // VexFlow fixes the host's width to the drawing; centre the host itself.
+  host.style.margin = '0 auto';
+}

@@ -1,2 +1,27 @@
-const app = document.querySelector<HTMLDivElement>('#app')!;
-app.textContent = 'Learn Piano';
+import './style.css';
+import { startApp, type Route } from './ui/app';
+import { homeScreen } from './ui/screens/home';
+import { fingersLesson, keyboardLesson, lessonsScreen, readingLesson } from './ui/screens/lessons';
+import { practiceScreen } from './ui/screens/practice';
+import { profilesScreen } from './ui/screens/profiles';
+import { settingsScreen } from './ui/screens/settings';
+import { songsScreen } from './ui/screens/songs';
+
+const routes: Route[] = [
+  { pattern: /^\/$/, title: 'Learn Piano', screen: homeScreen },
+  { pattern: /^\/profiles$/, title: 'Profiles', screen: (root) => profilesScreen(root), needsProfile: false },
+  { pattern: /^\/songs$/, title: 'Songs', screen: songsScreen },
+  { pattern: /^\/practice\/([\w-]+)$/, title: 'Practice', screen: practiceScreen },
+  { pattern: /^\/lessons$/, title: 'Lessons', screen: lessonsScreen },
+  { pattern: /^\/lesson\/keyboard$/, title: 'Find the keys', screen: keyboardLesson },
+  { pattern: /^\/lesson\/fingers$/, title: 'Finger numbers', screen: fingersLesson },
+  { pattern: /^\/lesson\/reading\/(treble|bass)$/, title: 'Reading notes', screen: readingLesson },
+  { pattern: /^\/settings$/, title: 'Settings', screen: settingsScreen },
+  {
+    pattern: /^\/sheets$/, title: 'My sheet music',
+    // Loaded on demand: pdf.js is large and only needed here.
+    screen: async (root, ctx) => (await import('./ui/sheets')).renderSheets(root, ctx.profile.id),
+  },
+];
+
+startApp(document.querySelector<HTMLDivElement>('#app')!, routes, (root) => profilesScreen(root));
