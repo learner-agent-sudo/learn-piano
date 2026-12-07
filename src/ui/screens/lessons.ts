@@ -1,4 +1,5 @@
 import type { Ctx } from '../app';
+import type { Finger, Hand } from '../../music/song';
 import { clear, h } from '../dom';
 import { midiToNote, noteToMidi, pitchClassName } from '../../music/theory';
 import type { NoteInput } from '../../audio/input';
@@ -158,16 +159,16 @@ export function keyboardLesson(root: HTMLElement, ctx: Ctx): () => void {
 }
 
 /** Both hands in C position: left 5-1 on C3-G3, right 1-5 on C4-G4. */
-export function cPositionMap(): Map<number, number> {
-  const m = new Map<number, number>();
-  ['C3', 'D3', 'E3', 'F3', 'G3'].forEach((n, i) => m.set(noteToMidi(n), 5 - i));
-  ['C4', 'D4', 'E4', 'F4', 'G4'].forEach((n, i) => m.set(noteToMidi(n), i + 1));
-  return m;
+export function cPosition(): { hand: Hand; pos: Map<Finger, number> }[] {
+  const left = new Map<Finger, number>(), right = new Map<Finger, number>();
+  ['C3', 'D3', 'E3', 'F3', 'G3'].forEach((n, i) => left.set((5 - i) as Finger, noteToMidi(n)));
+  ['C4', 'D4', 'E4', 'F4', 'G4'].forEach((n, i) => right.set((i + 1) as Finger, noteToMidi(n)));
+  return [{ hand: 'L', pos: left }, { hand: 'R', pos: right }];
 }
 
 export function positionLesson(root: HTMLElement): void {
-  const kb = new Keyboard(48, 72);
-  kb.setKeyFingers(cPositionMap());
+  const kb = new Keyboard(45, 74, { hands: true });
+  kb.setHands(cPosition());
   kb.setTarget(noteToMidi('C4'), 1);
   const tip = (icon: string, title: string, text: string) =>
     h('div', { class: 'card' }, h('div', { class: 'big' }, icon), h('h2', {}, title), h('p', {}, text));
@@ -180,22 +181,19 @@ export function positionLesson(root: HTMLElement): void {
       tip('✋', '4. C position', 'Right thumb (1) on middle C, then fingers 2-5 on D, E, F, G. Left little finger (5) on the C below, fingers 4-1 on D, E, F, G.'),
     ),
     h('h2', {}, 'Both hands in C position'),
-    h('p', { class: 'muted' }, 'Numbers on the keys show which finger rests there. Middle C (blue) is the right thumb.'),
+    h('p', { class: 'muted' }, 'Middle C (blue) is under the right thumb.'),
     kb.el,
     h('p', {}, 'Next: play the ', h('a', { href: '#/practice/rh-five-finger' }, 'right-hand warm-up'), ' and the ', h('a', { href: '#/practice/lh-five-finger' }, 'left-hand warm-up'), ', slowly, watching that each finger stays over its own key.'),
   );
 }
 
 export function fingersLesson(root: HTMLElement, ctx: Ctx): () => void {
-  const kb = new Keyboard(48, 72);
-  kb.setKeyFingers(cPositionMap());
+  const kb = new Keyboard(45, 74, { hands: true });
+  kb.setHands(cPosition());
   let last = '';
-  const hands = h('div', { class: 'hands' });
-  hands.innerHTML = handSvg('Left hand', [5, 4, 3, 2, 1]) + handSvg('Right hand', [1, 2, 3, 4, 5]);
   return drill(root, ctx, 'fingers', [
     h('h1', {}, 'Finger numbers'),
     h('p', {}, 'Both hands are numbered from the thumb: ', h('strong', {}, 'thumb = 1'), ', index = 2, middle = 3, ring = 4, little finger = 5.'),
-    hands,
     h('p', {}, h('strong', {}, 'C position: '), 'right thumb on middle C, fingers on C D E F G. Left little finger on the C below, fingers on C D E F G (5 4 3 2 1).'),
     h('p', { class: 'muted' }, 'Drill: keep both hands in C position and play the key under the finger shown. Curve your fingers like holding a ball.'),
   ], () => {
@@ -212,26 +210,6 @@ export function fingersLesson(root: HTMLElement, ctx: Ctx): () => void {
       answerText: `${hand === 'R' ? 'Right' : 'Left'} finger ${f} plays ${name[0]}${hand === 'R' ? ' (middle C position)' : ' below middle C'}.`,
     };
   }, kb).cleanup;
-}
-
-function handSvg(label: string, nums: number[]): string {
-  // Back of the hands as seen from above; the thumb sits low, beside the palm.
-  const left = label.startsWith('Left');
-  const heights = left ? [60, 78, 88, 80, 0] : [0, 80, 88, 78, 60];
-  const palmX = left ? 26 : 60;
-  const fingers = nums.map((n, i) => {
-    const x = 30 + i * 34;
-    if (n === 1) {
-      return `<rect x="${x - (left ? -4 : 4)}" y="105" width="26" height="62" rx="13" fill="#fde2c8" stroke="#c48a5a"/>
-        <text x="${x + 13 - (left ? -4 : 4)}" y="128" text-anchor="middle" font-size="18" font-weight="700" fill="#b45309">1</text>`;
-    }
-    const top = 110 - heights[i];
-    return `<rect x="${x}" y="${top}" width="26" height="${heights[i] + 20}" rx="13" fill="#fde2c8" stroke="#c48a5a"/>
-      <text x="${x + 13}" y="${top + 22}" text-anchor="middle" font-size="18" font-weight="700" fill="#b45309">${n}</text>`;
-  }).join('');
-  return `<svg viewBox="0 0 220 210" role="img" aria-label="${label}">
-    <rect x="${palmX}" y="100" width="136" height="85" rx="30" fill="#fde2c8" stroke="#c48a5a"/>${fingers}
-    <text x="110" y="203" text-anchor="middle" font-size="15" fill="#555">${label}</text></svg>`;
 }
 
 const RANGES: Record<string, string[]> = {

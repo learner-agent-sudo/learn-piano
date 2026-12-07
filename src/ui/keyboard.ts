@@ -1,20 +1,39 @@
 // A simple SVG piano keyboard that can mark a target key and flash played keys.
+import type { Finger, Hand } from '../music/song';
 import { isWhiteKey, midiToNote } from '../music/theory';
+import { completePosition, drawHand, handShape, type Point } from './hand';
 
 const SVG = 'http://www.w3.org/2000/svg';
+
+/** A keyboard range (white keys at both ends) around these notes, with room for a hand. */
+export function keyboardRange(midis: number[], compact = false): [number, number] {
+  const min = Math.min(...midis), max = Math.max(...midis);
+  const margin = compact ? 4 : 7, span = compact ? 16 : 24;
+  let lo = min - margin, hi = max + margin;
+  while (hi - lo < span) { lo--; hi++; }
+  while (!isWhiteKey(lo)) lo--;
+  while (!isWhiteKey(hi)) hi++;
+  return [lo, hi];
+}
 
 export class Keyboard {
   readonly el: SVGSVGElement;
   private keys = new Map<number, SVGRectElement>();
   private labels = new Map<number, SVGTextElement>();
 
-  constructor(private low = 48, private high = 72, opts: { labels?: boolean } = {}) {
-    const whites = [];
+  private whites: number[] = [];
+  private handLayer?: SVGGElement;
+  private hands: { hand: Hand; pos: Map<Finger, number> }[] = [];
+  private lastHandX = new Map<Hand, number>();
+
+  /** With `hands`, the keyboard gets room below the keys for drawn hands. */
+  constructor(private low = 48, private high = 72, opts: { labels?: boolean; hands?: boolean } = {}) {
+    const whites = this.whites;
     for (let m = low; m <= high; m++) if (isWhiteKey(m)) whites.push(m);
     const W = 30, H = 120;
     this.el = document.createElementNS(SVG, 'svg');
-    this.el.setAttribute('viewBox', `0 0 ${whites.length * W} ${H}`);
-    this.el.setAttribute('class', 'keyboard');
+    this.el.setAttribute('viewBox', `0 0 ${whites.length * W} ${opts.hands ? H + 185 : H}`);
+    this.el.setAttribute('class', 'keyboard' + (opts.hands ? ' with-hands' : ''));
     const blackLayer: [number, number][] = [];
     let x = 0;
     for (let m = low; m <= high; m++) {
@@ -26,6 +45,11 @@ export class Keyboard {
       } else blackLayer.push([m, x]);
     }
     for (const [m, bx] of blackLayer) this.addKey(m, bx - W * 0.3, 0, W * 0.6, H * 0.62, 'black');
+    if (opts.hands) {
+      this.handLayer = document.createElementNS(SVG, 'g');
+      this.handLayer.setAttribute('class', 'hand-layer');
+      this.el.appendChild(this.handLayer);
+    }
   }
 
   private addKey(m: number, x: number, y: number, w: number, h: number, cls: string) {
@@ -50,15 +74,46 @@ export class Keyboard {
   private target: number | null = null;
   private targetFinger?: number;
 
-  /** Show which finger rests on which key (finger -> MIDI key). */
-  setPosition(pos: Map<number, number>): void {
-    this.setKeyFingers(new Map([...pos.entries()].map(([f, m]) => [m, f])));
+  /** Show a hand resting on the keyboard (finger -> MIDI key). */
+  setPosition(pos: Map<Finger, number>, hand: Hand = 'R'): void {
+    this.setHands(pos.size ? [{ hand, pos }] : []);
   }
 
-  /** Same, keyed by MIDI key (key -> finger); lets both hands show at once. */
-  setKeyFingers(keyFingers: Map<number, number>): void {
-    this.position = new Map(keyFingers);
+  /** Show one or two hands; missing fingers are placed on neighbouring keys. */
+  setHands(hands: { hand: Hand; pos: Map<Finger, number> }[]): void {
+    this.hands = hands.map((h) => ({ hand: h.hand, pos: completePosition(h.pos, h.hand, this.whites) }));
+    this.position = new Map();
+    for (const h of this.hands) for (const [f, m] of h.pos) this.position.set(m, f);
     this.drawFingers();
+  }
+
+  private keyTip(midi: number): Point {
+    const k = this.keys.get(midi);
+    if (!k) {
+      // Off the keyboard: put the finger just past the nearest edge.
+      const edge = midi < this.low ? -15 : this.whites.length * 30 + 15;
+      return { x: edge, y: 95 };
+    }
+    return { x: Number(k.getAttribute('x')) + Number(k.getAttribute('width')) / 2, y: isWhiteKey(midi) ? 95 : 55 };
+  }
+
+  private drawHands(): void {
+    const layer = this.handLayer;
+    if (!layer) return;
+    layer.replaceChildren();
+    for (const h of this.hands) {
+      const tips = new Map([...h.pos.entries()].map(([f, m]) => [f, this.keyTip(m)] as [Finger, Point]));
+      const active = this.target !== null && h.pos.get(this.targetFinger as Finger) === this.target ? (this.targetFinger as Finger) : undefined;
+      const g = drawHand(handShape(tips, h.hand, 95), { active });
+      layer.appendChild(g);
+      // Slide from where this hand was before, so a hand move is easy to follow.
+      const x = tips.get(3)!.x;
+      const before = this.lastHandX.get(h.hand);
+      this.lastHandX.set(h.hand, x);
+      if (before !== undefined && before !== x && g.animate) {
+        g.animate([{ transform: `translateX(${before - x}px)` }, { transform: 'translateX(0)' }], { duration: 450, easing: 'ease-out' });
+      }
+    }
   }
 
   /** Mark the key to play next, optionally with its finger number. */
@@ -71,6 +126,13 @@ export class Keyboard {
   private drawFingers(): void {
     this.keys.forEach((k) => k.classList.remove('target', 'in-position'));
     this.el.querySelectorAll('.finger-badge, .pos-finger').forEach((b) => b.remove());
+    if (this.handLayer) {
+      // The drawn hand carries the finger numbers.
+      for (const midi of this.position.keys()) this.keys.get(midi)?.classList.add('in-position');
+      if (this.target !== null) this.keys.get(this.target)?.classList.add('target');
+      this.drawHands();
+      return;
+    }
     for (const [midi, finger] of this.position) {
       this.keys.get(midi)?.classList.add('in-position');
       if (midi !== this.target) this.addBadge(midi, finger, 'pos-finger');

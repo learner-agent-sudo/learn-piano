@@ -8,7 +8,8 @@ import { playMidi, playSong, startMetronome } from '../../audio/synth';
 import { exerciseComments, exerciseStats } from '../../practice/exerciseStats';
 import { Keyboard } from '../keyboard';
 import { ScoreView } from '../score';
-import { describePosition, handPositions, sectionAt } from '../../music/handPosition';
+import { handPositions, sectionAt } from '../../music/handPosition';
+import { keyboardRange } from '../keyboard';
 
 export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]): Promise<() => void> {
   const song = findSong(id);
@@ -27,10 +28,10 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   const message = h('span', { class: 'muted' });
   const listenBtn = h('button', { class: 'btn primary' }, '🎤 Start listening');
   const scoreHost = h('div', { class: 'score' });
-  const ready = h('div', { class: 'card ready' });
+  const cue = h('div', { class: 'cue', 'aria-live': 'polite' });
   const resultBox = h('div', { class: 'result' });
-  const [lo, hi] = song.clef === 'bass' ? [36, 60] : [55, 79];
-  const kb = new Keyboard(lo, hi);
+  const [lo, hi] = keyboardRange(song.notes.filter((n) => n.pitch !== 'rest').map((n) => noteToMidi(n.pitch)), window.innerWidth < 600);
+  const kb = new Keyboard(lo, hi, { hands: true });
   const isExercise = song.kind === 'exercise';
   let tempo = song.tempo;
   let stopClick: (() => void) | undefined;
@@ -51,19 +52,18 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
 
   root.append(
     h('h1', {}, song.title),
-    h('p', { class: 'muted' }, song.composer, song.tip ? ` · Tip: ${song.tip}` : ''),
-    settings.input === 'mic' ? h('p', { class: 'notice' }, 'Listening with the microphone: play one note at a time, clearly, in a quiet room. Chords cannot be checked yet.') : '',
-    h('div', { class: 'row' },
+    h('p', { class: 'muted' }, song.composer, song.tip ? ` · 💡 ${song.tip}` : ''),
+    h('div', { class: 'row toolbar' },
       listenBtn,
       h('button', { class: 'btn', onclick: () => hear() }, '🔊 Hear it'),
       h('button', { class: 'btn', onclick: () => restart() }, '↺ Restart')),
     isExercise ? h('div', { class: 'row' }, clickBtn, h('span', {}, 'Speed: '), tempoInput, tempoLabel,
       h('span', { class: 'muted' }, settings.input === 'mic' ? 'Tip: MIDI gives the most accurate touch readings.' : '')) : '',
     h('div', { class: 'status' },
-      h('span', {}, 'Next: ', next), h('span', {}, 'Heard: ', heard), h('div', { class: 'meter', title: 'Loudness' }, meterFill), message),
-    ready,
+      h('span', { class: 'pill' }, '▶ ', next), h('span', { class: 'pill' }, '👂 ', heard), h('div', { class: 'meter', title: 'Loudness' }, meterFill), message),
     scoreHost,
-    kb.el,
+    h('div', { class: 'kb-wrap' }, kb.el, cue),
+    settings.input === 'mic' ? h('p', { class: 'muted small' }, '🎤 Play one note at a time, in a quiet room.') : '',
     resultBox,
   );
 
@@ -80,19 +80,16 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
     const pos = section?.pos ?? new Map();
     if (section !== lastSection) {
       lastSection = section;
-      kb.setPosition(pos);
-      if (n) {
-        clear(ready).append(
-          h('span', { class: 'big' }, session.position === 0 ? '✋' : '↔️'),
-          h('div', {},
-            h('strong', {}, session.position === 0 ? 'Get ready: place your hand' : 'Move your hand'),
-            h('div', {}, describePosition(pos, song.hand)),
-            h('div', { class: 'muted' }, 'The faint numbers on the keyboard show where each finger rests. Keep them there, curved and relaxed.')));
-      }
+      kb.setPosition(pos, song.hand);
+      // One short cue; the drawn hand shows the rest.
+      cue.textContent = !n ? '' : session.position === 0 ? '✋ Place your hand' : '↔️ Move!';
+      cue.classList.remove('show');
+      void cue.offsetWidth; // restart the animation
+      if (n) cue.classList.add('show');
     }
     score.setState(session.position, n ? 'current' : null);
     kb.setTarget(n ? noteToMidi(n.pitch) : null, n?.finger);
-    next.textContent = n ? `${n.pitch.replace(/\d/, '')}${n.finger ? ` (finger ${n.finger})` : ''}` : 'done!';
+    next.textContent = n ? `${n.pitch.replace(/\d/, '')}${n.finger ? ` · ${n.finger}` : ''}` : '✓';
   };
 
   const onNote = (midi: number, velocity?: number) => {
