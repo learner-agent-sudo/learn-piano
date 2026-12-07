@@ -25,3 +25,8 @@ const routes: Route[] = [
 ];
 
 startApp(document.querySelector<HTMLDivElement>('#app')!, routes, (root) => profilesScreen(root));
+
+// Offline support in production builds only (a service worker gets in the way during development).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => void navigator.serviceWorker.register('./sw.js'));
+}
