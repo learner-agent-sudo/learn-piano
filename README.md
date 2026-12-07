@@ -82,3 +82,9 @@ series of small commits. Each commit must pass typecheck, tests and build;
 Add an entry to `src/music/songs.ts`. Notes use `pitch:beats:finger`, for
 example `E4:1:3` is E above middle C, one beat, finger 3, and `rest:1` is a one-beat
 rest. Use only public-domain music. The tests check that every bar adds up.
+
+## Artwork
+
+The hand picture (`src/assets/hand-right.webp`) comes from a drawing supplied
+by the project owner. The thumb was bent in and the fingertips spaced evenly
+so each finger sits on its own key; the left hand is the same picture mirrored.

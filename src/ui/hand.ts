@@ -1,82 +1,68 @@
-// A hand seen from above, drawn in SVG. Fingertips sit on given points (key
-// centres); knuckles, palm and wrist are placed below them, towards the player.
+// A hand on the keyboard, drawn from a picture of a right hand seen from
+// above (wrist at the top, fingers curled down onto the keys). The left hand
+// is the same picture mirrored. The picture is scaled and moved so its
+// fingertips land as close as possible to the keys they should play; the
+// finger numbers are then drawn exactly on those keys.
 import type { Finger, Hand } from '../music/song';
+import handUrl from '../assets/hand-right.webp';
 
 export interface Point { x: number; y: number }
-
-export interface FingerShape {
-  finger: Finger;
-  tip: Point;
-  knuckle: Point;
-  width: number;
-}
-
-export interface HandShape {
-  fingers: FingerShape[];
-  palm: string;
-}
 
 const SVG = 'http://www.w3.org/2000/svg';
 const FINGERS: Finger[] = [1, 2, 3, 4, 5];
 
-/** Distance below the tips line where each knuckle sits (longer finger = further). */
-const KNUCKLE_DROP: Record<number, number> = { 2: 74, 3: 82, 4: 76, 5: 62 };
-const KNUCKLE_GAP = 22;
-const WIDTH: Record<number, number> = { 1: 25, 2: 22, 3: 23, 4: 21, 5: 18 };
+/** The picture: size in pixels and fingertip points (thumb..little finger). */
+export const HAND_IMAGE = {
+  url: handUrl,
+  w: 492,
+  h: 465,
+  tips: [[117, 415], [204, 425], [291, 464], [378, 423], [465, 353]] as const,
+};
 
-/**
- * Work out the shape of a hand whose fingertips touch `tips`.
- * `baseY` is the y of a white-key fingertip; knuckles are measured from it so a
- * finger on a black key simply reaches further.
- */
-export function handShape(tips: Map<Finger, Point>, hand: Hand, baseY: number): HandShape {
-  // Right hand: fingers 2..5 run left to right and the thumb is on the left.
-  const dir = hand === 'R' ? 1 : -1;
-  const xs = [2, 3, 4, 5].map((f) => tips.get(f as Finger)!.x);
-  const centre = xs.reduce((a, b) => a + b, 0) / 4;
-  const knuckles = new Map<Finger, Point>();
-  for (const f of [2, 3, 4, 5] as Finger[]) {
-    const ideal = centre + (f - 3.5) * KNUCKLE_GAP * dir;
-    // Lean a little towards the fingertip so stretched fingers fan out.
-    const x = ideal * 0.75 + tips.get(f)!.x * 0.25;
-    knuckles.set(f, { x, y: baseY + KNUCKLE_DROP[f] });
-  }
-  const k2 = knuckles.get(2)!, k5 = knuckles.get(5)!;
-  // The thumb grows from the side of the palm, below the index knuckle.
-  knuckles.set(1, { x: k2.x - dir * 14, y: baseY + 128 });
+/** Fingertips sit a little above the key fronts, so the key names stay visible. */
+const TIP_Y_OFFSET = -4;
+const MIN_SCALE = 0.28, MAX_SCALE = 0.45;
 
-  const fingers = FINGERS.map((f) => ({ finger: f, tip: tips.get(f)!, knuckle: knuckles.get(f)!, width: WIDTH[f] }));
-
-  // Palm, drawn over the finger bases so the fingers grow out of its top edge.
-  const top = Math.min(...[2, 3, 4, 5].map((f) => knuckles.get(f as Finger)!.y)) - 14;
-  const a = { x: k2.x - dir * 15, y: k2.y - 4 };
-  const b = { x: k5.x + dir * 12, y: k5.y - 4 };
-  const wrist = baseY + 215;
-  const palm = [
-    `M ${a.x} ${a.y}`,
-    `Q ${(a.x + b.x) / 2} ${top - 6} ${b.x} ${b.y}`,
-    `Q ${k5.x + dir * 20} ${k5.y + 40} ${k5.x + dir * 13} ${baseY + 150}`,
-    `L ${k5.x + dir * 4} ${wrist}`,
-    `L ${k2.x - dir * 6} ${wrist}`,
-    `Q ${k2.x - dir * 8} ${baseY + 160} ${k2.x - dir * 30} ${baseY + 132}`,
-    `Q ${k2.x - dir * 30} ${k2.y + 16} ${a.x} ${a.y}`,
-    'Z',
-  ].join(' ');
-  return { fingers, palm };
+export interface HandPlacement {
+  /** Left edge, top edge and size of the picture in keyboard units. */
+  x: number; y: number; w: number; h: number;
+  mirror: boolean;
 }
 
-/** Outline of one finger: wider at the knuckle, rounded at the tip. */
-export function fingerPath(knuckle: Point, tip: Point, width: number): string {
-  const len = Math.hypot(tip.x - knuckle.x, tip.y - knuckle.y) || 1;
-  const ux = (tip.x - knuckle.x) / len, uy = (tip.y - knuckle.y) / len;
-  const px = -uy, py = ux;
-  const bw = width * 0.55, tw = width * 0.45;
-  const c = { x: tip.x - ux * tw, y: tip.y - uy * tw }; // centre of the rounded tip
-  const f = (n: number) => n.toFixed(1);
-  // Extend the base into the palm so no gap shows.
-  const k = { x: knuckle.x - ux * 12, y: knuckle.y - uy * 12 };
-  return `M ${f(k.x + px * bw)} ${f(k.y + py * bw)} L ${f(c.x + px * tw)} ${f(c.y + py * tw)} ` +
-    `A ${f(tw)} ${f(tw)} 0 0 0 ${f(c.x - px * tw)} ${f(c.y - py * tw)} L ${f(k.x - px * bw)} ${f(k.y - py * bw)} Z`;
+/** Fingertip x in the picture, for this hand (mirrored for the left hand). */
+function tipX(f: Finger, hand: Hand): number {
+  const x = HAND_IMAGE.tips[f - 1][0];
+  return hand === 'R' ? x : HAND_IMAGE.w - x;
+}
+
+/**
+ * Where to draw the picture so its fingertips fit `tips` (least squares on x,
+ * within a sensible range of sizes). `baseY` is the y of a white-key fingertip.
+ */
+export function placeHand(tips: Map<Finger, Point>, hand: Hand, baseY: number): HandPlacement {
+  const fs = FINGERS.filter((f) => tips.has(f));
+  const us = fs.map((f) => tipX(f, hand)), xs = fs.map((f) => tips.get(f)!.x);
+  const mu = us.reduce((a, b) => a + b, 0) / us.length;
+  const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
+  let num = 0, den = 0;
+  us.forEach((u, i) => { num += (u - mu) * (xs[i] - mx); den += (u - mu) ** 2; });
+  const raw = den > 0 ? num / den : 0.345;
+  const s = Math.min(MAX_SCALE, Math.max(MIN_SCALE, raw));
+  const meanTipY = HAND_IMAGE.tips.reduce((a, t) => a + t[1], 0) / 5;
+  return {
+    x: mx - mu * s,
+    y: baseY + TIP_Y_OFFSET - meanTipY * s,
+    w: HAND_IMAGE.w * s,
+    h: HAND_IMAGE.h * s,
+    mirror: hand === 'L',
+  };
+}
+
+/** Where a finger's tip is drawn for a placement. */
+export function drawnTip(p: HandPlacement, f: Finger): Point {
+  const s = p.w / HAND_IMAGE.w;
+  const [u, v] = HAND_IMAGE.tips[f - 1];
+  return { x: p.x + (p.mirror ? HAND_IMAGE.w - u : u) * s, y: p.y + v * s };
 }
 
 function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>): SVGElementTagNameMap[K] {
@@ -86,48 +72,27 @@ function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, 
 }
 
 export interface DrawOptions {
-  /** Finger that should play now: drawn highlighted. */
+  /** Finger that should play now: its number pulses. */
   active?: Finger;
-  /** Show finger numbers on the fingertips. */
-  numbers?: boolean;
 }
 
-/** Draw a hand into an SVG group. */
-export function drawHand(shape: HandShape, opts: DrawOptions = {}): SVGGElement {
+/** Draw the hand picture and a numbered badge on each finger's key. */
+export function drawHand(p: HandPlacement, tips: Map<Finger, Point>, opts: DrawOptions = {}): SVGGElement {
   const g = el('g', { class: 'hand' });
-  const finger = (fs: FingerShape) => {
-    const { tip, knuckle, width } = fs;
-    const fg = el('g', { class: `finger f${fs.finger}${opts.active === fs.finger ? ' active' : ''}` });
-    fg.append(el('path', { d: fingerPath(knuckle, tip, width), class: 'finger-skin' }));
-    const len = Math.hypot(tip.x - knuckle.x, tip.y - knuckle.y) || 1;
-    const ux = (knuckle.x - tip.x) / len, uy = (knuckle.y - tip.y) / len;
-    const px = -uy, py = ux;
-    // Nail near the tip, aligned with the finger.
-    const angle = (Math.atan2(uy, ux) * 180) / Math.PI - 90;
-    const nail = { x: tip.x + ux * width * 0.62, y: tip.y + uy * width * 0.62 };
-    fg.append(el('ellipse', { cx: nail.x, cy: nail.y, rx: width * 0.27, ry: width * 0.34, class: 'nail', transform: `rotate(${angle} ${nail.x} ${nail.y})` }));
-    // Two knuckle creases.
-    for (const at of [0.42, 0.68]) {
-      const c = { x: tip.x + ux * len * at, y: tip.y + uy * len * at };
-      const w = width * 0.28;
-      fg.append(el('path', { d: `M ${c.x - px * w} ${c.y - py * w} Q ${c.x + ux * 2} ${c.y + uy * 2} ${c.x + px * w} ${c.y + py * w}`, class: 'crease' }));
-    }
-    if (opts.numbers !== false) {
-      const on = opts.active === fs.finger ? ' active' : '';
-      fg.append(el('circle', { cx: tip.x, cy: tip.y - 14, r: 10, class: 'tip-badge' + on }));
-      const t = el('text', { x: tip.x, y: tip.y - 9.5, class: 'tip-number' + on });
-      t.textContent = String(fs.finger);
-      fg.append(t);
-    }
-    return fg;
-  };
-  const parts = shape.fingers.map(finger);
-  // Fingers and thumb go under the palm, so they grow out of its edge.
-  const badges = parts.map((p) => [...p.querySelectorAll('.tip-badge, .tip-number')]);
-  parts.forEach((p) => g.append(p));
-  g.append(el('path', { d: shape.palm, class: 'palm' }));
-  // Badges last so a finger never hides another finger's number.
-  badges.forEach((bs) => bs.forEach((b) => g.append(b)));
+  const img = el('image', { href: HAND_IMAGE.url, x: 0, y: 0, width: p.w, height: p.h, class: 'hand-img', preserveAspectRatio: 'none' });
+  const t = p.mirror ? `translate(${p.x + p.w} ${p.y}) scale(-1 1)` : `translate(${p.x} ${p.y})`;
+  const pic = el('g', { transform: t });
+  pic.append(img);
+  g.append(pic);
+  for (const f of FINGERS) {
+    const tip = tips.get(f);
+    if (!tip) continue;
+    const on = opts.active === f ? ' active' : '';
+    g.append(el('circle', { cx: tip.x, cy: tip.y - 6, r: 9, class: 'tip-badge' + on }));
+    const n = el('text', { x: tip.x, y: tip.y - 1.5, class: 'tip-number' + on });
+    n.textContent = String(f);
+    g.append(n);
+  }
   return g;
 }
 

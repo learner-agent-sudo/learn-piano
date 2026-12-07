@@ -1,34 +1,46 @@
 import { expect, test } from 'vitest';
 import type { Finger } from '../src/music/song';
-import { completePosition, fingerPath, handShape } from '../src/ui/hand';
+import { completePosition, drawHand, drawnTip, HAND_IMAGE, placeHand } from '../src/ui/hand';
 import { keyboardRange } from '../src/ui/keyboard';
 import { isWhiteKey, noteToMidi } from '../src/music/theory';
 
 const whites = Array.from({ length: 40 }, (_, i) => 48 + i).filter(isWhiteKey);
 const tipsAt = (xs: number[]) => new Map(xs.map((x, i) => [(i + 1) as Finger, { x, y: 95 }]));
 
-test('fingertips are exactly where they were asked to be', () => {
+test('picture fingertips land on their keys (five neighbouring white keys)', () => {
+  const xs = [15, 45, 75, 105, 135];
+  const p = placeHand(tipsAt(xs), 'R', 95);
+  for (const f of [1, 2, 3, 4, 5] as Finger[]) {
+    // Within a third of a key (30 wide) of the key centre.
+    expect(Math.abs(drawnTip(p, f).x - xs[f - 1])).toBeLessThan(10);
+    // Somewhere on the key, not above or below it.
+    expect(drawnTip(p, f).y).toBeGreaterThan(50);
+    expect(drawnTip(p, f).y).toBeLessThan(115);
+  }
+  expect(p.mirror).toBe(false);
+});
+
+test('left hand is the mirrored picture, thumb on the right', () => {
+  const xs = [135, 105, 75, 45, 15];
+  const p = placeHand(tipsAt(xs), 'L', 95);
+  expect(p.mirror).toBe(true);
+  for (const f of [1, 2, 3, 4, 5] as Finger[]) expect(Math.abs(drawnTip(p, f).x - xs[f - 1])).toBeLessThan(10);
+});
+
+test('a stretched hand gets bigger, but only within limits', () => {
+  const small = placeHand(tipsAt([15, 45, 75, 105, 135]), 'R', 95);
+  const wide = placeHand(tipsAt([15, 60, 105, 150, 195]), 'R', 95);
+  expect(wide.w).toBeGreaterThan(small.w);
+  const silly = placeHand(tipsAt([15, 200, 400, 600, 800]), 'R', 95);
+  expect(silly.w).toBeLessThan(HAND_IMAGE.w * 0.5);
+});
+
+test('drawn hand has the picture and a number badge per finger', () => {
   const tips = tipsAt([15, 45, 75, 105, 135]);
-  const shape = handShape(tips, 'R', 95);
-  for (const f of shape.fingers) expect(f.tip).toEqual(tips.get(f.finger));
-});
-
-test('right hand: knuckles run left to right, thumb on the left; left hand mirrored', () => {
-  const r = handShape(tipsAt([15, 45, 75, 105, 135]), 'R', 95);
-  const kx = (s: typeof r, f: number) => s.fingers.find((x) => x.finger === f)!.knuckle.x;
-  expect(kx(r, 2)).toBeLessThan(kx(r, 3));
-  expect(kx(r, 4)).toBeLessThan(kx(r, 5));
-  expect(kx(r, 1)).toBeLessThan(kx(r, 2));
-  const l = handShape(tipsAt([135, 105, 75, 45, 15]), 'L', 95);
-  expect(kx(l, 2)).toBeGreaterThan(kx(l, 3));
-  expect(kx(l, 1)).toBeGreaterThan(kx(l, 2));
-  // Knuckles are below the keys (towards the player).
-  for (const f of r.fingers) expect(f.knuckle.y).toBeGreaterThan(95 + 40);
-});
-
-test('finger outline is a closed path with a rounded tip', () => {
-  const d = fingerPath({ x: 0, y: 100 }, { x: 0, y: 0 }, 20);
-  expect(d).toMatch(/^M .* A .* Z$/);
+  const g = drawHand(placeHand(tips, 'R', 95), tips, { active: 3 });
+  expect(g.querySelector('image')).not.toBeNull();
+  expect(g.querySelectorAll('.tip-number').length).toBe(5);
+  expect(g.querySelector('.tip-number.active')!.textContent).toBe('3');
 });
 
 test('missing fingers are filled in next to known ones', () => {

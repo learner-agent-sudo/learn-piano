@@ -1,9 +1,11 @@
 // A simple SVG piano keyboard that can mark a target key and flash played keys.
 import type { Finger, Hand } from '../music/song';
 import { isWhiteKey, midiToNote } from '../music/theory';
-import { completePosition, drawHand, handShape, type Point } from './hand';
+import { completePosition, drawHand, placeHand, type Point } from './hand';
 
 const SVG = 'http://www.w3.org/2000/svg';
+/** Room above the keys for the hand pictures (keyboard units). */
+const HAND_ROOM = 62;
 
 /** A keyboard range (white keys at both ends) around these notes, with room for a hand. */
 export function keyboardRange(midis: number[], compact = false): [number, number] {
@@ -26,13 +28,14 @@ export class Keyboard {
   private hands: { hand: Hand; pos: Map<Finger, number> }[] = [];
   private lastHandX = new Map<Hand, number>();
 
-  /** With `hands`, the keyboard gets room below the keys for drawn hands. */
+  /** With `hands`, the keyboard gets room above the keys for the hands' wrists. */
   constructor(private low = 48, private high = 72, opts: { labels?: boolean; hands?: boolean } = {}) {
     const whites = this.whites;
     for (let m = low; m <= high; m++) if (isWhiteKey(m)) whites.push(m);
     const W = 30, H = 120;
     this.el = document.createElementNS(SVG, 'svg');
-    this.el.setAttribute('viewBox', `0 0 ${whites.length * W} ${opts.hands ? H + 185 : H}`);
+    const top = opts.hands ? HAND_ROOM : 0;
+    this.el.setAttribute('viewBox', `0 ${-top} ${whites.length * W} ${H + top}`);
     this.el.setAttribute('class', 'keyboard' + (opts.hands ? ' with-hands' : ''));
     const blackLayer: [number, number][] = [];
     let x = 0;
@@ -104,10 +107,11 @@ export class Keyboard {
     for (const h of this.hands) {
       const tips = new Map([...h.pos.entries()].map(([f, m]) => [f, this.keyTip(m)] as [Finger, Point]));
       const active = this.target !== null && h.pos.get(this.targetFinger as Finger) === this.target ? (this.targetFinger as Finger) : undefined;
-      const g = drawHand(handShape(tips, h.hand, 95), { active });
+      const place = placeHand(tips, h.hand, 95);
+      const g = drawHand(place, tips, { active });
       layer.appendChild(g);
       // Slide from where this hand was before, so a hand move is easy to follow.
-      const x = tips.get(3)!.x;
+      const x = place.x;
       const before = this.lastHandX.get(h.hand);
       this.lastHandX.set(h.hand, x);
       if (before !== undefined && before !== x && g.animate) {
