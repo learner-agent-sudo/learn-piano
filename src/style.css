@@ -119,3 +119,5 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.1
   .score { max-height: 38vh; }
   .keyboard.with-hands { max-height: 300px; }
 }
+.stars { margin-left: auto; color: #f59e0b; letter-spacing: 2px; font-size: 1.1rem; }
+.song-card h2 { margin: 10px 0 6px; }

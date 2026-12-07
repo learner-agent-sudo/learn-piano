@@ -52,8 +52,9 @@ export class ScoreView {
       const notes = bar.map((n) => this.makeNote(n.pitch, n.beats, n.finger));
       const voice = new Voice({ numBeats: song.beatsPerBar, beatValue: 4 }).setStrict(false);
       voice.addTickables(notes);
-      new Formatter().joinVoices([voice]).formatToStave([voice], stave);
+      // Beam before formatting: beaming can flip stems, which moves the finger numbers.
       const beams = Beam.generateBeams(notes);
+      new Formatter().joinVoices([voice]).formatToStave([voice], stave);
       voice.draw(ctx, stave);
       beams.forEach((bm) => bm.setContext(ctx).draw());
       bar.forEach((n, i) => {

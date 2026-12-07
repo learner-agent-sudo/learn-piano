@@ -20,7 +20,7 @@ export function exercisesScreen(root: HTMLElement, ctx: Ctx): void {
       const p = progress[e.id];
       return h('a', { class: 'card', href: `#/practice/${e.id}` },
         h('div', { class: 'row' },
-          h('span', { class: 'badge' }, `Level ${e.level}`),
+          h('span', { class: `badge l${e.level}` }, ['', 'Easy', 'Medium', 'Harder'][e.level]),
           h('span', { class: 'badge' }, e.hand === 'R' ? 'Right hand' : 'Left hand'),
           p ? h('span', { class: 'badge ok' }, `Best ${Math.round(p.bestAccuracy * 100)}%`) : ''),
         h('h2', {}, e.title),
