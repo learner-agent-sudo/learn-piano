@@ -31,18 +31,36 @@ export class MicInput implements NoteInput {
   constructor(private onNote: NoteListener, private onLevel?: LevelListener) {}
 
   async start(): Promise<void> {
-    this.stream = await navigator.mediaDevices.getUserMedia({
-      // Turn off speech processing: it distorts musical notes.
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-    });
-    this.ctx = new AudioContext();
-    await this.ctx.resume();
-    const src = this.ctx.createMediaStreamSource(this.stream);
-    const analyser = this.ctx.createAnalyser();
+    // iPad/iPhone Safari only lets audio run when the AudioContext is created
+    // and resumed straight from the user's tap, before anything is awaited
+    // (the microphone permission prompt would end the tap).
+    const ctx = new AudioContext();
+    this.ctx = ctx;
+    const resumed = ctx.resume();
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({
+        // Turn off speech processing: it distorts musical notes.
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      });
+    } catch (e) {
+      void ctx.close();
+      throw e;
+    }
+    // On Safari resume() can stay pending; don't wait for it forever.
+    await Promise.race([resumed.catch(() => undefined), new Promise((r) => setTimeout(r, 1500))]);
+    if (ctx.state !== 'running') await Promise.race([ctx.resume().catch(() => undefined), new Promise((r) => setTimeout(r, 500))]);
+    const src = ctx.createMediaStreamSource(this.stream);
+    const analyser = ctx.createAnalyser();
     analyser.fftSize = 2048;
     src.connect(analyser);
+    // Safari only processes nodes that lead to the speakers, so route the
+    // analyser into a silent gain on the output (nothing is heard).
+    const silent = ctx.createGain();
+    silent.gain.value = 0;
+    analyser.connect(silent);
+    silent.connect(ctx.destination);
     const buf = new Float32Array(analyser.fftSize);
-    const sampleRate = this.ctx.sampleRate;
+    const sampleRate = ctx.sampleRate;
     const tick = () => {
       analyser.getFloatTimeDomainData(buf);
       const level = rms(buf);

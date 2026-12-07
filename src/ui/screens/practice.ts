@@ -132,12 +132,24 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   const startListening = async () => {
     try {
       message.textContent = 'Starting…';
+      let loudest = 0;
       input = await ctx.listen(onNote, (level) => {
+        loudest = Math.max(loudest, level);
         meterFill.style.width = `${Math.min(100, level * 400)}%`;
       }, (names) => {
         message.textContent = names.length ? `MIDI: ${names.join(', ')}` : 'No MIDI device found. Connect your piano.';
       });
       message.textContent = input.kind === 'mic' ? 'Listening… play the blue note.' : message.textContent;
+      if (input.kind === 'mic') {
+        // A working microphone always picks up a little room noise.
+        const started = input;
+        window.setTimeout(() => {
+          if (input === started && loudest < 0.0005) {
+            message.textContent = 'I can’t hear anything from the microphone. Check the browser may use it ' +
+              '(iPad: Settings › Apps › Chrome or Safari › Microphone), then tap Stop and Start listening again.';
+          }
+        }, 5000);
+      }
       listenBtn.textContent = '■ Stop';
     } catch (e) {
       message.textContent = `Could not start: ${(e as Error).message}. Allow microphone access in your browser settings.`;
