@@ -10,8 +10,14 @@ the home screen and used offline.
 ## What it does (stage 1)
 
 - **Profiles**: one per family member; progress is kept separately.
-- **Lessons**: find the keys, finger numbers (with a hand diagram and a
-  C-position drill), reading notes in the treble and bass clefs.
+- **Lessons**: hand position and posture, find the keys, finger numbers (hand
+  diagram and drill), an 11-step *How to read sheet music* course, note-reading
+  quizzes for both clefs, and a rhythm quiz.
+- **Where to put your fingers**: before and during every piece the keyboard
+  shows which finger rests on which key, and says when to move your hand.
+- **Finger strength**: taps, finger pairs, Hanon No. 1 and the C major scale
+  with a metronome; results show evenness of touch, the softest finger and
+  steadiness of timing.
 - **Songs**: public-domain pieces with suggested finger numbers. The app
   highlights the next note on the score and the keyboard, waits for you to play
   it, then gives a score and comments (bars to practise, common mix-ups,
@@ -40,13 +46,18 @@ npm run build      # production build in dist/
 npm run preview    # serve the build at http://localhost:4173
 ```
 
-**Using it on iPad / iPhone / Android:** the browser only allows the microphone
-on `https://` sites (or `localhost`), so for other devices the app must be
-hosted over HTTPS, for example on GitHub Pages, Netlify or Cloudflare Pages
-(serve the `dist/` folder). Then open the link and choose *Add to Home Screen*.
+**Website:** https://learner-agent-sudo.github.io/learn-piano/ (published by
+`.github/workflows/pages.yml` on every push to the default branch, once Pages
+is turned on: Settings → Pages → Source: *GitHub Actions*). Open it on each
+device and choose *Add to Home Screen* (iPhone/iPad: Share → Add to Home
+Screen; Android Chrome: menu → Install app). Browsers allow the microphone only
+on `https://` sites, which is why it must be hosted.
 
-**MIDI:** connect the piano by USB (or Bluetooth MIDI) and use Chrome or Edge
-on the Mac or Android, then pick *MIDI* in Settings.
+**MIDI (Roland E-X10):** connect the keyboard's USB COMPUTER port (USB-B) to the
+Mac with a USB cable (USB-B to USB-C for a recent MacBook Air), open the site in
+Chrome or Edge, and pick *MIDI* in Settings. Keep key touch on a setting other
+than "fixed" so the app can measure how hard you press. Safari (and so every
+iPhone/iPad browser) has no Web MIDI: use the microphone there.
 
 ## Project layout
 
