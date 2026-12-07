@@ -72,7 +72,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
 
   // Index into song.notes (which includes rests) for each playable note.
   const songIndex = song.notes.flatMap((n, i) => (n.pitch === 'rest' ? [] : [i]));
-  const sections = handPositions(song.notes);
+  const sections = handPositions(song.notes, song.hand);
   let lastSection: unknown = null;
   const showNext = () => {
     const n = session.expected;

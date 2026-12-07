@@ -6,7 +6,8 @@ import { midiToNote, noteToMidi } from './theory';
  * The hand position in effect at note `start`: finger -> MIDI key.
  * Reads ahead until a finger moves to a different key (the hand shifts there).
  */
-export function handPositionAt(notes: SongNote[], start: number): Map<Finger, number> {
+export function handPositionAt(notes: SongNote[], start: number, hand: 'R' | 'L' = 'R'): Map<Finger, number> {
+  const dir = hand === 'R' ? 1 : -1;
   const pos = new Map<Finger, number>();
   const used = new Set<number>();
   for (let i = start; i < notes.length; i++) {
@@ -16,6 +17,8 @@ export function handPositionAt(notes: SongNote[], start: number): Map<Finger, nu
     const had = pos.get(n.finger);
     if (had === undefined) {
       if (used.has(midi)) break; // same key, different finger: a new position
+      // A finger crossing (e.g. 2 below the thumb in the right hand) also starts a new position.
+      if ([...pos.entries()].some(([g, m]) => (n.finger! - g) * dir * (midi - m) <= 0)) break;
       pos.set(n.finger, midi);
       used.add(midi);
     } else if (had !== midi) break;
@@ -30,11 +33,11 @@ export interface PositionSection {
 }
 
 /** Split a piece into hand positions; the hand moves at the start of each section. */
-export function handPositions(notes: SongNote[]): PositionSection[] {
+export function handPositions(notes: SongNote[], hand: 'R' | 'L' = 'R'): PositionSection[] {
   const out: PositionSection[] = [];
   let i = 0;
   while (i < notes.length) {
-    const pos = handPositionAt(notes, i);
+    const pos = handPositionAt(notes, i, hand);
     // Find where this position stops applying.
     let j = i;
     for (; j < notes.length; j++) {

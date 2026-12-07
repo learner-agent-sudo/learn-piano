@@ -21,7 +21,7 @@ test('stops at a hand shift', () => {
 });
 
 test('left hand position', () => {
-  const pos = handPositionAt(findSong('lh-five-finger')!.notes, 0);
+  const pos = handPositionAt(findSong('lh-five-finger')!.notes, 0, 'L');
   expect(pos.get(5)).toBe(noteToMidi('C3'));
   expect(pos.get(1)).toBe(noteToMidi('G3'));
 });
@@ -36,7 +36,7 @@ test('thumb-under scale fingering splits into two positions', () => {
 
 
 test('finger taps are one hand position', () => {
-  const s = handPositions(EXERCISES.find((e) => e.id === 'ex-taps-rh')!.notes);
+  const s = handPositions(EXERCISES.find((e) => e.id === 'ex-taps-rh')!.notes, 'R');
   expect(s).toHaveLength(1);
   expect(s[0].pos.size).toBe(5);
 });
@@ -52,4 +52,9 @@ test('sections for the thumb-under scale and Twinkle', () => {
 test('Hanon moves one key per bar', () => {
   const s = handPositions(EXERCISES.find((e) => e.id === 'ex-hanon1-rh')!.notes);
   expect(s.map((x) => x.start)).toEqual([0, 8, 16, 24, 32]);
+});
+
+test('a finger crossing starts a new position', () => {
+  const notes = parseNotes('C4:1:1 B3:1:2 A3:1:1');
+  expect(handPositions(notes, 'R').map((x) => x.start)).toEqual([0, 1]);
 });

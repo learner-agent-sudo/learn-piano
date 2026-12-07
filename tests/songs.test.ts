@@ -38,9 +38,34 @@ describe.each([...SONGS, ...EXERCISES].map((s) => [s.id, s] as const))('song %s'
   });
 });
 
+test('library has at least 20 songs and notes stay in C3..C6', () => {
+  expect(SONGS.length).toBeGreaterThanOrEqual(20);
+  for (const song of SONGS) {
+    for (const n of song.notes) {
+      if (n.pitch === 'rest') continue;
+      const midi = noteToMidi(n.pitch);
+      expect(midi).toBeGreaterThanOrEqual(48);
+      expect(midi).toBeLessThanOrEqual(84);
+    }
+  }
+});
+
 test('Hanon No. 1 right hand pattern', () => {
   const h = EXERCISES.find((e) => e.id === 'ex-hanon1-rh')!;
   expect(h.notes.slice(0, 8).map((n) => n.pitch).join(' ')).toBe('C4 E4 F4 G4 A4 G4 F4 E4');
   expect(h.notes.slice(8, 16).map((n) => n.pitch).join(' ')).toBe('D4 F4 G4 A4 B4 A4 G4 F4');
   expect(h.notes.slice(0, 8).map((n) => n.finger).join('')).toBe('12345432');
+});
+
+import { handPositions } from '../src/music/handPosition';
+describe.each([...SONGS, ...EXERCISES].map((s) => [s.id, s] as const))('fingering %s', (_id, song) => {
+  test('in every hand position, finger order follows pitch order', () => {
+    for (const sec of handPositions(song.notes, song.hand)) {
+      const byFinger = [...sec.pos.entries()].sort((a, b) => a[0] - b[0]).map(([, m]) => m);
+      const ordered = song.hand === 'R' ? byFinger : [...byFinger].reverse();
+      for (let i = 1; i < ordered.length; i++) expect(ordered[i], `section at note ${sec.start}`).toBeGreaterThan(ordered[i - 1]);
+      // A hand spans at most about an octave (thumb to little finger).
+      expect(Math.max(...byFinger) - Math.min(...byFinger)).toBeLessThanOrEqual(12);
+    }
+  });
 });

@@ -99,6 +99,160 @@ export const SONGS: Song[] = [
       F4:1:4 F4:1:4 F4:1.5:4 F4:0.5:4 | F4:1:4 E4:1:3 E4:1:3 E4:0.5:3 E4:0.5:3 |
       G4:1:5 G4:1:5 F4:1:4 D4:1:2 | C4:4:1`),
   },
+  {
+    id: 'frere-jacques',
+    title: 'Frère Jacques',
+    composer: 'Traditional French',
+    level: 2, hand: 'R', clef: 'treble', beatsPerBar: 4, tempo: 90,
+    tip: 'For "morning bells" finger 2 reaches up to E and 5 to A. For "ding dang dong" the thumb drops to the G below.',
+    notes: parseNotes(`C4:1:1 D4:1:2 E4:1:3 C4:1:1 | C4:1:1 D4:1:2 E4:1:3 C4:1:1 |
+      E4:1:3 F4:1:4 G4:2:5 | E4:1:3 F4:1:4 G4:2:5 |
+      G4:0.5:4 A4:0.5:5 G4:0.5:4 F4:0.5:3 E4:1:2 C4:1:1 | G4:0.5:4 A4:0.5:5 G4:0.5:4 F4:0.5:3 E4:1:2 C4:1:1 |
+      C4:1:4 G3:1:1 C4:2:4 | C4:1:4 G3:1:1 C4:2:4`),
+  },
+  {
+    id: 'london-bridge',
+    title: 'London Bridge Is Falling Down',
+    composer: 'Traditional English',
+    level: 2, hand: 'R', clef: 'treble', beatsPerBar: 4, tempo: 90,
+    tip: 'Thumb on D for most of the song; move it to C for the last two notes.',
+    notes: parseNotes(`G4:1:4 A4:1:5 G4:1:4 F4:1:3 | E4:1:2 F4:1:3 G4:2:4 |
+      D4:1:1 E4:1:2 F4:2:3 | E4:1:2 F4:1:3 G4:2:4 |
+      G4:1:4 A4:1:5 G4:1:4 F4:1:3 | E4:1:2 F4:1:3 G4:2:4 |
+      D4:2:1 G4:2:4 | E4:1:3 C4:3:1`),
+  },
+  {
+    id: 'lightly-row',
+    title: 'Lightly Row',
+    composer: 'Traditional German',
+    level: 1, hand: 'R', clef: 'treble', beatsPerBar: 4, tempo: 90,
+    notes: parseNotes(`G4:1:5 E4:1:3 E4:2:3 | F4:1:4 D4:1:2 D4:2:2 | C4:1:1 D4:1:2 E4:1:3 F4:1:4 | G4:1:5 G4:1:5 G4:2:5 |
+      G4:1:5 E4:1:3 E4:2:3 | F4:1:4 D4:1:2 D4:2:2 | C4:1:1 E4:1:3 G4:1:5 G4:1:5 | C4:4:1`),
+  },
+  {
+    id: 'lightly-row-lh',
+    title: 'Lightly Row (left hand)',
+    composer: 'Traditional German',
+    level: 1, hand: 'L', clef: 'bass', beatsPerBar: 4, tempo: 90,
+    tip: 'The same tune an octave lower. Left thumb (1) on G, little finger (5) on C.',
+    notes: parseNotes(`G3:1:1 E3:1:3 E3:2:3 | F3:1:2 D3:1:4 D3:2:4 | C3:1:5 D3:1:4 E3:1:3 F3:1:2 | G3:1:1 G3:1:1 G3:2:1 |
+      G3:1:1 E3:1:3 E3:2:3 | F3:1:2 D3:1:4 D3:2:4 | C3:1:5 E3:1:3 G3:1:1 G3:1:1 | C3:4:5`),
+  },
+  {
+    id: 'mary-lamb-lh',
+    title: 'Mary Had a Little Lamb (left hand)',
+    composer: 'Traditional (1830)',
+    level: 1, hand: 'L', clef: 'bass', beatsPerBar: 4, tempo: 90,
+    notes: parseNotes(`E3:1:3 D3:1:4 C3:1:5 D3:1:4 | E3:1:3 E3:1:3 E3:2:3 |
+      D3:1:4 D3:1:4 D3:2:4 | E3:1:3 G3:1:1 G3:2:1 |
+      E3:1:3 D3:1:4 C3:1:5 D3:1:4 | E3:1:3 E3:1:3 E3:1:3 E3:1:3 |
+      D3:1:4 D3:1:4 E3:1:3 D3:1:4 | C3:4:5`),
+  },
+  {
+    id: 'au-clair-lh',
+    title: 'Au Clair de la Lune (left hand)',
+    composer: 'Traditional French',
+    level: 1, hand: 'L', clef: 'bass', beatsPerBar: 4, tempo: 80,
+    notes: parseNotes(`C3:1:5 C3:1:5 C3:1:5 D3:1:4 | E3:2:3 D3:2:4 |
+      C3:1:5 E3:1:3 D3:1:4 D3:1:4 | C3:4:5`),
+  },
+  {
+    id: 'ode-to-joy-lh',
+    title: 'Ode to Joy (left hand)',
+    composer: 'L. van Beethoven',
+    level: 2, hand: 'L', clef: 'bass', beatsPerBar: 4, tempo: 90,
+    notes: parseNotes(`E3:1:3 E3:1:3 F3:1:2 G3:1:1 | G3:1:1 F3:1:2 E3:1:3 D3:1:4 |
+      C3:1:5 C3:1:5 D3:1:4 E3:1:3 | E3:1.5:3 D3:0.5:4 D3:2:4 |
+      E3:1:3 E3:1:3 F3:1:2 G3:1:1 | G3:1:1 F3:1:2 E3:1:3 D3:1:4 |
+      C3:1:5 C3:1:5 D3:1:4 E3:1:3 | D3:1.5:4 C3:0.5:5 C3:2:5`),
+  },
+  {
+    id: 'camptown-races',
+    title: 'Camptown Races',
+    composer: 'Stephen Foster (1850)',
+    level: 2, hand: 'R', clef: 'treble', beatsPerBar: 4, tempo: 100,
+    tip: 'Hand in C position, but finger 4 plays G and 5 plays A.',
+    notes: parseNotes(`G4:1:4 G4:1:4 E4:1:3 G4:1:4 | A4:1:5 G4:1:4 E4:2:3 | E4:2:3 D4:2:2 | E4:2:3 D4:2:2 |
+      G4:1:4 G4:1:4 E4:1:3 G4:1:4 | A4:1:5 G4:1:4 E4:2:3 | D4:1:2 D4:1:2 E4:1:3 D4:1:2 | C4:4:1`),
+  },
+  {
+    id: 'old-macdonald',
+    title: 'Old MacDonald Had a Farm',
+    composer: 'Traditional',
+    level: 2, hand: 'R', clef: 'treble', beatsPerBar: 4, tempo: 100,
+    tip: 'Thumb on C. Finger 3 plays F (skip E), so 4 is on G and 5 on A.',
+    notes: parseNotes(`F4:1:3 F4:1:3 F4:1:3 C4:1:1 | D4:1:2 D4:1:2 C4:2:1 | A4:1:5 A4:1:5 G4:1:4 G4:1:4 | F4:3:3 C4:1:1 |
+      F4:1:3 F4:1:3 F4:1:3 C4:1:1 | D4:1:2 D4:1:2 C4:2:1 | A4:1:5 A4:1:5 G4:1:4 G4:1:4 | F4:4:3`),
+  },
+  {
+    id: 'oh-susanna',
+    title: 'Oh! Susanna',
+    composer: 'Stephen Foster (1848)',
+    level: 2, hand: 'R', clef: 'treble', beatsPerBar: 4, tempo: 100,
+    tip: 'Thumb on C; finger 4 plays G and 5 plays A. Count the dotted notes carefully.',
+    notes: parseNotes(`rest:3 C4:0.5:1 D4:0.5:2 | E4:1:3 G4:1:4 G4:1.5:4 A4:0.5:5 | G4:1:4 E4:1:3 C4:1.5:1 D4:0.5:2 |
+      E4:1:3 E4:1:3 D4:1:2 C4:1:1 | D4:3:2 C4:0.5:1 D4:0.5:2 |
+      E4:1:3 G4:1:4 G4:1.5:4 A4:0.5:5 | G4:1:4 E4:1:3 C4:1.5:1 D4:0.5:2 |
+      E4:1:3 E4:1:3 D4:1:2 D4:1:2 | C4:4:1`),
+  },
+  {
+    id: 'saints',
+    title: 'When the Saints Go Marching In',
+    composer: 'Traditional (spiritual)',
+    level: 2, hand: 'R', clef: 'treble', beatsPerBar: 4, tempo: 100,
+    tip: 'Each line starts on the second beat: count "1" in the rest, then play.',
+    notes: parseNotes(`rest:1 C4:1:1 E4:1:3 F4:1:4 | G4:4:5 | rest:1 C4:1:1 E4:1:3 F4:1:4 | G4:4:5 |
+      rest:1 C4:1:1 E4:1:3 F4:1:4 | G4:2:5 E4:2:3 | C4:2:1 E4:2:3 | D4:4:2 |
+      rest:1 E4:1:3 E4:1:3 D4:1:2 | C4:3:1 C4:1:1 | E4:2:3 G4:1:5 G4:1:5 | F4:4:4 |
+      rest:1 E4:1:3 F4:1:4 G4:1:5 | E4:2:3 C4:2:1 | D4:4:2 | C4:4:1`),
+  },
+  {
+    id: 'yankee-doodle',
+    title: 'Yankee Doodle',
+    composer: 'Traditional (18th century)',
+    level: 3, hand: 'R', clef: 'treble', beatsPerBar: 4, tempo: 100,
+    tip: 'The thumb jumps down to G in bar 2, slides to B in bar 4, and the hand moves down to G for bar 7.',
+    notes: parseNotes(`C4:1:1 C4:1:1 D4:1:2 E4:1:3 | C4:1:1 E4:1:3 D4:1:2 G3:1:1 |
+      C4:1:1 C4:1:1 D4:1:2 E4:1:3 | C4:2:2 B3:2:1 |
+      C4:1:1 C4:1:1 D4:1:2 E4:1:3 | F4:1:4 E4:1:3 D4:1:2 C4:1:1 |
+      B3:1:3 G3:1:1 A3:1:2 B3:1:3 | C4:2:4 C4:2:4`),
+  },
+  {
+    id: 'happy-birthday',
+    title: 'Happy Birthday',
+    composer: 'M. & P. Hill (1893), public domain',
+    level: 3, hand: 'R', clef: 'treble', beatsPerBar: 3, tempo: 90,
+    tip: 'Thumb on the G below middle C. For the high G, jump the thumb up to middle C.',
+    notes: parseNotes(`rest:2 G3:0.5:1 G3:0.5:1 | A3:1:2 G3:1:1 C4:1:4 | B3:2:3 G3:0.5:1 G3:0.5:1 |
+      A3:1:2 G3:1:1 D4:1:5 | C4:2:4 G3:0.5:1 G3:0.5:1 | G4:1:5 E4:1:3 C4:1:1 |
+      B3:1:2 A3:1:1 F4:0.5:4 F4:0.5:4 | E4:1:3 C4:1:1 D4:1:2 | C4:3:1`),
+  },
+  {
+    id: 'amazing-grace',
+    title: 'Amazing Grace',
+    composer: 'Traditional (tune "New Britain", 1829)',
+    level: 3, hand: 'R', clef: 'treble', beatsPerBar: 3, tempo: 80,
+    tip: 'Thumb on G below middle C; finger 3 plays C. For the high G, move the thumb to C.',
+    notes: parseNotes(`rest:2 G3:1:1 | C4:2:3 E4:0.5:5 C4:0.5:3 | E4:2:5 D4:1:4 | C4:2:3 A3:1:2 | G3:2:1 G3:1:1 |
+      C4:2:3 E4:0.5:5 C4:0.5:3 | E4:2:3 D4:1:2 | G4:3:5 | G4:2:5 E4:1:3 |
+      G4:2:5 E4:0.5:3 G4:0.5:5 | E4:2:3 C4:1:1 | G3:2:1 A3:1:2 | C4:2:3 C4:0.5:3 A3:0.5:2 |
+      G3:2:1 G3:1:1 | C4:2:3 E4:0.5:5 C4:0.5:3 | E4:2:5 D4:1:4 | C4:3:3`),
+  },
+  {
+    id: 'minuet-in-g',
+    title: 'Minuet in G',
+    composer: 'C. Petzold (c. 1725)',
+    level: 3, hand: 'R', clef: 'treble', beatsPerBar: 3, tempo: 90,
+    tip: 'Thumb on G. In bar 3 the hand moves up (thumb on C); in bar 7 the thumb moves down to F#.',
+    notes: parseNotes(`D5:1:5 G4:0.5:1 A4:0.5:2 B4:0.5:3 C5:0.5:4 | D5:1:5 G4:1:1 G4:1:1 |
+      E5:1:3 C5:0.5:1 D5:0.5:2 E5:0.5:3 F#5:0.5:4 | G5:1:5 G4:1:1 G4:1:1 |
+      C5:1:4 D5:0.5:5 C5:0.5:4 B4:0.5:3 A4:0.5:2 | B4:1:3 C5:0.5:4 B4:0.5:3 A4:0.5:2 G4:0.5:1 |
+      F#4:1:1 G4:0.5:2 A4:0.5:3 B4:0.5:4 G4:0.5:2 | A4:3:3 |
+      D5:1:5 G4:0.5:1 A4:0.5:2 B4:0.5:3 C5:0.5:4 | D5:1:5 G4:1:1 G4:1:1 |
+      E5:1:3 C5:0.5:1 D5:0.5:2 E5:0.5:3 F#5:0.5:4 | G5:1:5 G4:1:1 G4:1:1 |
+      C5:1:4 D5:0.5:5 C5:0.5:4 B4:0.5:3 A4:0.5:2 | B4:1:3 C5:0.5:4 B4:0.5:3 A4:0.5:2 G4:0.5:1 |
+      A4:1:3 B4:0.5:4 A4:0.5:3 G4:0.5:2 F#4:0.5:1 | G4:3:2`),
+  },
 ];
 
 /** Finds a song or an exercise by id. */
