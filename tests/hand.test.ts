@@ -9,35 +9,35 @@ const tipsAt = (xs: number[]) => new Map(xs.map((x, i) => [(i + 1) as Finger, { 
 
 test('picture fingertips land on their keys (five neighbouring white keys)', () => {
   const xs = [15, 45, 75, 105, 135];
-  const p = placeHand(tipsAt(xs), 'R', 95);
+  const p = placeHand(tipsAt(xs), 'R');
   for (const f of [1, 2, 3, 4, 5] as Finger[]) {
     // Within a third of a key (30 wide) of the key centre.
     expect(Math.abs(drawnTip(p, f).x - xs[f - 1])).toBeLessThan(10);
     // Somewhere on the key, not above or below it.
-    expect(drawnTip(p, f).y).toBeGreaterThan(50);
-    expect(drawnTip(p, f).y).toBeLessThan(115);
+    expect(drawnTip(p, f).y).toBeGreaterThan(30);
+    expect(drawnTip(p, f).y).toBeLessThan(120);
   }
   expect(p.mirror).toBe(false);
 });
 
 test('left hand is the mirrored picture, thumb on the right', () => {
   const xs = [135, 105, 75, 45, 15];
-  const p = placeHand(tipsAt(xs), 'L', 95);
+  const p = placeHand(tipsAt(xs), 'L');
   expect(p.mirror).toBe(true);
   for (const f of [1, 2, 3, 4, 5] as Finger[]) expect(Math.abs(drawnTip(p, f).x - xs[f - 1])).toBeLessThan(10);
 });
 
 test('a stretched hand gets bigger, but only within limits', () => {
-  const small = placeHand(tipsAt([15, 45, 75, 105, 135]), 'R', 95);
-  const wide = placeHand(tipsAt([15, 60, 105, 150, 195]), 'R', 95);
+  const small = placeHand(tipsAt([15, 45, 75, 105, 135]), 'R');
+  const wide = placeHand(tipsAt([15, 60, 105, 150, 195]), 'R');
   expect(wide.w).toBeGreaterThan(small.w);
-  const silly = placeHand(tipsAt([15, 200, 400, 600, 800]), 'R', 95);
+  const silly = placeHand(tipsAt([15, 200, 400, 600, 800]), 'R');
   expect(silly.w).toBeLessThan(HAND_IMAGE.w * 0.5);
 });
 
 test('drawn hand has the picture and a number badge per finger', () => {
   const tips = tipsAt([15, 45, 75, 105, 135]);
-  const g = drawHand(placeHand(tips, 'R', 95), tips, { active: 3 });
+  const g = drawHand(placeHand(tips, 'R'), tips, { active: 3 });
   expect(g.querySelector('image')).not.toBeNull();
   expect(g.querySelectorAll('.tip-number').length).toBe(5);
   expect(g.querySelector('.tip-number.active')!.textContent).toBe('3');

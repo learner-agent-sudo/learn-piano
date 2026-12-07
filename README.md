@@ -86,5 +86,6 @@ rest. Use only public-domain music. The tests check that every bar adds up.
 ## Artwork
 
 The hand picture (`src/assets/hand-right.webp`) comes from a drawing supplied
-by the project owner. The thumb was bent in and the fingertips spaced evenly
-so each finger sits on its own key; the left hand is the same picture mirrored.
+by the project owner. The fingertips were spaced evenly and the thumb lifted a
+little so each finger sits on its own key; the left hand is the same picture
+mirrored.

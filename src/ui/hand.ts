@@ -1,8 +1,9 @@
 // A hand on the keyboard, drawn from a picture of a right hand seen from
-// above (wrist at the top, fingers curled down onto the keys). The left hand
-// is the same picture mirrored. The picture is scaled and moved so its
-// fingertips land as close as possible to the keys they should play; the
-// finger numbers are then drawn exactly on those keys.
+// above, the way you see your own hand while playing: wrist towards you
+// (below the keys), fingers pointing up the keys. The left hand is the same
+// picture mirrored. The picture is scaled and moved so its fingertips land as
+// close as possible to the keys they should play; the finger numbers are then
+// drawn on those keys, at the fingertip.
 import type { Finger, Hand } from '../music/song';
 import handUrl from '../assets/hand-right.webp';
 
@@ -14,14 +15,15 @@ const FINGERS: Finger[] = [1, 2, 3, 4, 5];
 /** The picture: size in pixels and fingertip points (thumb..little finger). */
 export const HAND_IMAGE = {
   url: handUrl,
-  w: 492,
-  h: 465,
-  tips: [[117, 415], [204, 425], [291, 464], [378, 423], [465, 353]] as const,
+  w: 600,
+  h: 687,
+  // Nail centres. The thumb sits lower (nearer the player), as it does on a piano.
+  tips: [[31, 266], [149, 91], [268, 26], [387, 47], [505, 113]] as const,
 };
 
-/** Fingertips sit a little above the key fronts, so the key names stay visible. */
-const TIP_Y_OFFSET = -4;
-const MIN_SCALE = 0.28, MAX_SCALE = 0.45;
+/** Where the four fingers rest on the keys (y, keys are 120 long): just in front of the black keys. */
+const FINGERS_Y = 58;
+const MIN_SCALE = 0.2, MAX_SCALE = 0.34;
 
 export interface HandPlacement {
   /** Left edge, top edge and size of the picture in keyboard units. */
@@ -37,21 +39,21 @@ function tipX(f: Finger, hand: Hand): number {
 
 /**
  * Where to draw the picture so its fingertips fit `tips` (least squares on x,
- * within a sensible range of sizes). `baseY` is the y of a white-key fingertip.
+ * within a sensible range of sizes).
  */
-export function placeHand(tips: Map<Finger, Point>, hand: Hand, baseY: number): HandPlacement {
+export function placeHand(tips: Map<Finger, Point>, hand: Hand): HandPlacement {
   const fs = FINGERS.filter((f) => tips.has(f));
   const us = fs.map((f) => tipX(f, hand)), xs = fs.map((f) => tips.get(f)!.x);
   const mu = us.reduce((a, b) => a + b, 0) / us.length;
   const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
   let num = 0, den = 0;
   us.forEach((u, i) => { num += (u - mu) * (xs[i] - mx); den += (u - mu) ** 2; });
-  const raw = den > 0 ? num / den : 0.345;
+  const raw = den > 0 ? num / den : 0.253;
   const s = Math.min(MAX_SCALE, Math.max(MIN_SCALE, raw));
-  const meanTipY = HAND_IMAGE.tips.reduce((a, t) => a + t[1], 0) / 5;
+  const meanTipY = HAND_IMAGE.tips.slice(1).reduce((a, t) => a + t[1], 0) / 4;
   return {
     x: mx - mu * s,
-    y: baseY + TIP_Y_OFFSET - meanTipY * s,
+    y: FINGERS_Y - meanTipY * s,
     w: HAND_IMAGE.w * s,
     h: HAND_IMAGE.h * s,
     mirror: hand === 'L',
@@ -76,7 +78,11 @@ export interface DrawOptions {
   active?: Finger;
 }
 
-/** Draw the hand picture and a numbered badge on each finger's key. */
+/**
+ * Draw the hand picture and a numbered badge on each finger's key, at the
+ * drawn fingertip but never further down the key than `tips[f].y` (so a
+ * badge for a black key stays on the black key).
+ */
 export function drawHand(p: HandPlacement, tips: Map<Finger, Point>, opts: DrawOptions = {}): SVGGElement {
   const g = el('g', { class: 'hand' });
   const img = el('image', { href: HAND_IMAGE.url, x: 0, y: 0, width: p.w, height: p.h, class: 'hand-img', preserveAspectRatio: 'none' });
@@ -88,8 +94,9 @@ export function drawHand(p: HandPlacement, tips: Map<Finger, Point>, opts: DrawO
     const tip = tips.get(f);
     if (!tip) continue;
     const on = opts.active === f ? ' active' : '';
-    g.append(el('circle', { cx: tip.x, cy: tip.y - 6, r: 9, class: 'tip-badge' + on }));
-    const n = el('text', { x: tip.x, y: tip.y - 1.5, class: 'tip-number' + on });
+    const y = Math.min(drawnTip(p, f).y, tip.y);
+    g.append(el('circle', { cx: tip.x, cy: y, r: 9, class: 'tip-badge' + on }));
+    const n = el('text', { x: tip.x, y: y + 4.5, class: 'tip-number' + on });
     n.textContent = String(f);
     g.append(n);
   }

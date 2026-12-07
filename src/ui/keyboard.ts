@@ -4,8 +4,8 @@ import { isWhiteKey, midiToNote } from '../music/theory';
 import { completePosition, drawHand, placeHand, type Point } from './hand';
 
 const SVG = 'http://www.w3.org/2000/svg';
-/** Room above the keys for the hand pictures (keyboard units). */
-const HAND_ROOM = 62;
+/** Room below the keys for the hands' wrists (keyboard units). */
+const HAND_ROOM = 80;
 
 /** A keyboard range (white keys at both ends) around these notes, with room for a hand. */
 export function keyboardRange(midis: number[], compact = false): [number, number] {
@@ -28,14 +28,13 @@ export class Keyboard {
   private hands: { hand: Hand; pos: Map<Finger, number> }[] = [];
   private lastHandX = new Map<Hand, number>();
 
-  /** With `hands`, the keyboard gets room above the keys for the hands' wrists. */
+  /** With `hands`, the keyboard gets room below the keys for the hands' wrists. */
   constructor(private low = 48, private high = 72, opts: { labels?: boolean; hands?: boolean } = {}) {
     const whites = this.whites;
     for (let m = low; m <= high; m++) if (isWhiteKey(m)) whites.push(m);
     const W = 30, H = 120;
     this.el = document.createElementNS(SVG, 'svg');
-    const top = opts.hands ? HAND_ROOM : 0;
-    this.el.setAttribute('viewBox', `0 ${-top} ${whites.length * W} ${H + top}`);
+    this.el.setAttribute('viewBox', `0 0 ${whites.length * W} ${H + (opts.hands ? HAND_ROOM : 0)}`);
     this.el.setAttribute('class', 'keyboard' + (opts.hands ? ' with-hands' : ''));
     const blackLayer: [number, number][] = [];
     let x = 0;
@@ -95,9 +94,9 @@ export class Keyboard {
     if (!k) {
       // Off the keyboard: put the finger just past the nearest edge.
       const edge = midi < this.low ? -15 : this.whites.length * 30 + 15;
-      return { x: edge, y: 95 };
+      return { x: edge, y: 110 };
     }
-    return { x: Number(k.getAttribute('x')) + Number(k.getAttribute('width')) / 2, y: isWhiteKey(midi) ? 95 : 55 };
+    return { x: Number(k.getAttribute('x')) + Number(k.getAttribute('width')) / 2, y: isWhiteKey(midi) ? 110 : 48 };
   }
 
   private drawHands(): void {
@@ -107,7 +106,7 @@ export class Keyboard {
     for (const h of this.hands) {
       const tips = new Map([...h.pos.entries()].map(([f, m]) => [f, this.keyTip(m)] as [Finger, Point]));
       const active = this.target !== null && h.pos.get(this.targetFinger as Finger) === this.target ? (this.targetFinger as Finger) : undefined;
-      const place = placeHand(tips, h.hand, 95);
+      const place = placeHand(tips, h.hand);
       const g = drawHand(place, tips, { active });
       layer.appendChild(g);
       // Slide from where this hand was before, so a hand move is easy to follow.

@@ -85,7 +85,7 @@ input[type=text] { font-size: 1rem; padding: 10px; border-radius: 10px; border: 
 @keyframes pulse { 50% { transform: scale(1.25); } }
 
 .kb-wrap { position: relative; }
-.cue { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff;
+.cue { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff;
   padding: 6px 14px; border-radius: 99px; font-weight: 700; opacity: 0; pointer-events: none; white-space: nowrap; }
 .cue.show { animation: cue 2.2s ease-out forwards; }
 @keyframes cue { 0% { opacity: 0; transform: translate(-50%, -6px); } 12% { opacity: 1; transform: translate(-50%, 0); } 75% { opacity: 1; } 100% { opacity: 0; } }
