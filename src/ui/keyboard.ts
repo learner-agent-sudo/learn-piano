@@ -46,23 +46,50 @@ export class Keyboard {
     this.labels.set(m, t);
   }
 
+  private position = new Map<number, number>();
+  private target: number | null = null;
+  private targetFinger?: number;
+
+  /** Show which finger rests on which key (finger -> MIDI key). */
+  setPosition(pos: Map<number, number>): void {
+    this.setKeyFingers(new Map([...pos.entries()].map(([f, m]) => [m, f])));
+  }
+
+  /** Same, keyed by MIDI key (key -> finger); lets both hands show at once. */
+  setKeyFingers(keyFingers: Map<number, number>): void {
+    this.position = new Map(keyFingers);
+    this.drawFingers();
+  }
+
   /** Mark the key to play next, optionally with its finger number. */
   setTarget(midi: number | null, finger?: number): void {
-    this.keys.forEach((k) => k.classList.remove('target'));
-    this.el.querySelectorAll('.finger-badge').forEach((b) => b.remove());
-    if (midi === null) return;
+    this.target = midi;
+    this.targetFinger = finger;
+    this.drawFingers();
+  }
+
+  private drawFingers(): void {
+    this.keys.forEach((k) => k.classList.remove('target', 'in-position'));
+    this.el.querySelectorAll('.finger-badge, .pos-finger').forEach((b) => b.remove());
+    for (const [midi, finger] of this.position) {
+      this.keys.get(midi)?.classList.add('in-position');
+      if (midi !== this.target) this.addBadge(midi, finger, 'pos-finger');
+    }
+    if (this.target === null) return;
+    this.keys.get(this.target)?.classList.add('target');
+    const f = this.targetFinger ?? this.position.get(this.target);
+    if (f) this.addBadge(this.target, f, 'finger-badge');
+  }
+
+  private addBadge(midi: number, finger: number, cls: string): void {
     const k = this.keys.get(midi);
     if (!k) return;
-    k.classList.add('target');
-    if (finger) {
-      const t = document.createElementNS(SVG, 'text');
-      const x = Number(k.getAttribute('x')) + Number(k.getAttribute('width')) / 2;
-      t.setAttribute('x', String(x));
-      t.setAttribute('y', isWhiteKey(midi) ? '80' : '45');
-      t.setAttribute('class', 'finger-badge');
-      t.textContent = String(finger);
-      this.el.appendChild(t);
-    }
+    const t = document.createElementNS(SVG, 'text');
+    t.setAttribute('x', String(Number(k.getAttribute('x')) + Number(k.getAttribute('width')) / 2));
+    t.setAttribute('y', isWhiteKey(midi) ? '80' : '45');
+    t.setAttribute('class', cls);
+    t.textContent = String(finger);
+    this.el.appendChild(t);
   }
 
   /** Briefly show a played key as right or wrong. */

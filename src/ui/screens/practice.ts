@@ -7,6 +7,7 @@ import type { NoteInput } from '../../audio/input';
 import { playMidi, playSong } from '../../audio/synth';
 import { Keyboard } from '../keyboard';
 import { ScoreView } from '../score';
+import { describePosition, handPositionAt } from '../../music/handPosition';
 
 export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]): Promise<() => void> {
   const song = findSong(id);
@@ -25,6 +26,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   const message = h('span', { class: 'muted' });
   const listenBtn = h('button', { class: 'btn primary' }, '🎤 Start listening');
   const scoreHost = h('div', { class: 'score' });
+  const ready = h('div', { class: 'card ready' });
   const resultBox = h('div', { class: 'result' });
   const [lo, hi] = song.clef === 'bass' ? [36, 60] : [55, 79];
   const kb = new Keyboard(lo, hi);
@@ -39,6 +41,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
       h('button', { class: 'btn', onclick: () => restart() }, '↺ Restart')),
     h('div', { class: 'status' },
       h('span', {}, 'Next: ', next), h('span', {}, 'Heard: ', heard), h('div', { class: 'meter', title: 'Loudness' }, meterFill), message),
+    ready,
     scoreHost,
     kb.el,
     resultBox,
@@ -47,8 +50,25 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   const score = new ScoreView(scoreHost, song, { showNoteNames: settings.showNoteNames });
   await score.render();
 
+  // Index into song.notes (which includes rests) for each playable note.
+  const songIndex = song.notes.flatMap((n, i) => (n.pitch === 'rest' ? [] : [i]));
+  let lastPosKey = '';
   const showNext = () => {
     const n = session.expected;
+    const pos = n ? handPositionAt(song.notes, songIndex[session.position]) : new Map();
+    const key = [...pos.entries()].join();
+    if (key !== lastPosKey) {
+      lastPosKey = key;
+      kb.setPosition(pos);
+      if (n) {
+        clear(ready).append(
+          h('span', { class: 'big' }, session.position === 0 ? '✋' : '↔️'),
+          h('div', {},
+            h('strong', {}, session.position === 0 ? 'Get ready: place your hand' : 'Move your hand'),
+            h('div', {}, describePosition(pos, song.hand)),
+            h('div', { class: 'muted' }, 'The faint numbers on the keyboard show where each finger rests. Keep them there, curved and relaxed.')));
+      }
+    }
     score.setState(session.position, n ? 'current' : null);
     kb.setTarget(n ? noteToMidi(n.pitch) : null, n?.finger);
     next.textContent = n ? `${n.pitch.replace(/\d/, '')}${n.finger ? ` (finger ${n.finger})` : ''}` : 'done!';
@@ -127,6 +147,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
 
   const restart = () => {
     session = new PracticeSession(song);
+    lastPosKey = '';
     for (let k = 0; k < score.noteCount; k++) score.setState(k, null);
     clear(resultBox);
     message.textContent = '';

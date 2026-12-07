@@ -17,6 +17,7 @@ export function lessonsScreen(root: HTMLElement, ctx: Ctx): void {
   root.append(
     h('h1', {}, 'Lessons'),
     h('div', { class: 'grid' },
+      card(0, '#/lesson/position', 'Hand position and posture', 'How to sit, how to shape your hand, and where each finger goes.'),
       card(1, '#/lesson/keyboard', 'Find the keys', 'Black keys come in groups of 2 and 3. Learn C, D, E… and find middle C.', 'keys'),
       card(2, '#/lesson/fingers', 'Finger numbers', 'Thumb is 1, little finger is 5, on both hands. Drill them until it is automatic.', 'fingers'),
       card(3, '#/lesson/reading/treble', 'Reading notes: treble clef', 'Right-hand notes from middle C up.', 'read-treble'),
@@ -105,8 +106,38 @@ export function keyboardLesson(root: HTMLElement, ctx: Ctx): () => void {
   }, kb).cleanup;
 }
 
+/** Both hands in C position: left 5-1 on C3-G3, right 1-5 on C4-G4. */
+export function cPositionMap(): Map<number, number> {
+  const m = new Map<number, number>();
+  ['C3', 'D3', 'E3', 'F3', 'G3'].forEach((n, i) => m.set(noteToMidi(n), 5 - i));
+  ['C4', 'D4', 'E4', 'F4', 'G4'].forEach((n, i) => m.set(noteToMidi(n), i + 1));
+  return m;
+}
+
+export function positionLesson(root: HTMLElement): void {
+  const kb = new Keyboard(48, 72);
+  kb.setKeyFingers(cPositionMap());
+  kb.setTarget(noteToMidi('C4'), 1);
+  const tip = (icon: string, title: string, text: string) =>
+    h('div', { class: 'card' }, h('div', { class: 'big' }, icon), h('h2', {}, title), h('p', {}, text));
+  root.append(
+    h('h1', {}, 'Hand position and posture'),
+    h('div', { class: 'grid' },
+      tip('🪑', '1. Sit well', 'Sit on the front half of the seat, back straight, feet flat. Set the height so your forearms are level with the keys and your elbows are a little in front of your body.'),
+      tip('🖐️', '2. Shape your hand', 'Curve your fingers as if holding a ball. Play on the fingertips, and on the side tip of the thumb. Keep the wrist level and relaxed, not dropped or raised.'),
+      tip('🔍', '3. Find middle C', 'On your 61-key Roland E-X10, middle C is the third C from the left. A C is the white key just left of each group of two black keys.'),
+      tip('✋', '4. C position', 'Right thumb (1) on middle C, then fingers 2-5 on D, E, F, G. Left little finger (5) on the C below, fingers 4-1 on D, E, F, G.'),
+    ),
+    h('h2', {}, 'Both hands in C position'),
+    h('p', { class: 'muted' }, 'Numbers on the keys show which finger rests there. Middle C (blue) is the right thumb.'),
+    kb.el,
+    h('p', {}, 'Next: play the ', h('a', { href: '#/practice/rh-five-finger' }, 'right-hand warm-up'), ' and the ', h('a', { href: '#/practice/lh-five-finger' }, 'left-hand warm-up'), ', slowly, watching that each finger stays over its own key.'),
+  );
+}
+
 export function fingersLesson(root: HTMLElement, ctx: Ctx): () => void {
   const kb = new Keyboard(48, 72);
+  kb.setKeyFingers(cPositionMap());
   let last = '';
   const hands = h('div', { class: 'hands' });
   hands.innerHTML = handSvg('Left hand', [5, 4, 3, 2, 1]) + handSvg('Right hand', [1, 2, 3, 4, 5]);

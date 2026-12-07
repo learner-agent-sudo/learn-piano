@@ -1,7 +1,7 @@
 import './style.css';
 import { startApp, type Route } from './ui/app';
 import { homeScreen } from './ui/screens/home';
-import { fingersLesson, keyboardLesson, lessonsScreen, readingLesson } from './ui/screens/lessons';
+import { fingersLesson, keyboardLesson, lessonsScreen, positionLesson, readingLesson } from './ui/screens/lessons';
 import { practiceScreen } from './ui/screens/practice';
 import { profilesScreen } from './ui/screens/profiles';
 import { settingsScreen } from './ui/screens/settings';
@@ -13,6 +13,7 @@ const routes: Route[] = [
   { pattern: /^\/songs$/, title: 'Songs', screen: songsScreen },
   { pattern: /^\/practice\/([\w-]+)$/, title: 'Practice', screen: practiceScreen },
   { pattern: /^\/lessons$/, title: 'Lessons', screen: lessonsScreen },
+  { pattern: /^\/lesson\/position$/, title: 'Hand position', screen: (root) => positionLesson(root) },
   { pattern: /^\/lesson\/keyboard$/, title: 'Find the keys', screen: keyboardLesson },
   { pattern: /^\/lesson\/fingers$/, title: 'Finger numbers', screen: fingersLesson },
   { pattern: /^\/lesson\/reading\/(treble|bass)$/, title: 'Reading notes', screen: readingLesson },

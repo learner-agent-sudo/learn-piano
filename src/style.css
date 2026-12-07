@@ -42,11 +42,13 @@ input[type=text] { font-size: 1rem; padding: 10px; border-radius: 10px; border: 
 .keyboard { width: 100%; height: auto; max-height: 180px; display: block; margin-top: 10px; user-select: none; -webkit-user-select: none; }
 .key.white { fill: #fff; stroke: #333; stroke-width: 1; }
 .key.black { fill: #222; stroke: #000; }
-.key.target { fill: #bfdbfe; }
+.key.white.in-position { fill: #fff7ed; }
+.key.target, .key.white.target { fill: #93c5fd; }
 .key.black.target { fill: var(--accent); }
 .key.hit { fill: #86efac !important; }
 .key.miss { fill: #fca5a5 !important; }
 .key-label { font-size: 11px; text-anchor: middle; fill: #888; pointer-events: none; }
+.pos-finger { font-size: 15px; font-weight: 600; text-anchor: middle; fill: #c2410c; opacity: .55; pointer-events: none; }
 .finger-badge { font-size: 18px; font-weight: 700; text-anchor: middle; fill: var(--warn); pointer-events: none; }
 
 /* Practice */
@@ -73,3 +75,5 @@ input[type=text] { font-size: 1rem; padding: 10px; border-radius: 10px; border: 
 .sheet-viewer img { max-width: 100%; }
 .sheet-viewer canvas, .sheet-viewer img { display: block; margin: 10px auto; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
 .viewer-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 2; }
+.ready { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.ready .big { font-size: 1.6rem; }
