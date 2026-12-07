@@ -52,3 +52,32 @@ export function playSong(song: Song, onNote?: (i: number) => void, tempoScale = 
     ctx = undefined;
   };
 }
+
+/**
+ * Metronome. The click is a short burst of noise with no pitch, so the mic's
+ * pitch detector does not mistake it for a note. Returns a stop function.
+ */
+export function startMetronome(tempo: number, beatsPerBar: number): () => void {
+  const ac = audio();
+  const noise = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.03), ac.sampleRate);
+  const data = noise.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+  const beat = 60 / tempo;
+  let next = ac.currentTime + 0.1;
+  let count = 0;
+  const schedule = () => {
+    while (next < ac.currentTime + 0.3) {
+      const src = ac.createBufferSource();
+      src.buffer = noise;
+      const g = ac.createGain();
+      g.gain.value = count % beatsPerBar === 0 ? 0.5 : 0.25; // accent the first beat
+      src.connect(g).connect(ac.destination);
+      src.start(next);
+      next += beat;
+      count++;
+    }
+  };
+  schedule();
+  const timer = window.setInterval(schedule, 100);
+  return () => clearInterval(timer);
+}

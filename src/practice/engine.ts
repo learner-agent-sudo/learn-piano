@@ -2,6 +2,7 @@
 // played, counting mistakes. Rhythm is not scored in stage 1.
 import type { Song, SongNote } from '../music/song';
 import { midiToNote, noteToMidi } from '../music/theory';
+import type { Hit } from './exerciseStats';
 
 export interface Mistake {
   /** Index into the playable notes. */
@@ -32,6 +33,8 @@ export class PracticeSession {
   private firstTry = 0;
   private lastCorrectAt = -Infinity;
   readonly mistakes: Mistake[] = [];
+  /** Correct notes with their time and strength, for exercise feedback. */
+  readonly hits: Hit[] = [];
 
   constructor(readonly song: Song) {
     this.notes = [];
@@ -58,10 +61,12 @@ export class PracticeSession {
     return this.notes[this.pos];
   }
 
-  input(midi: number, now = Date.now()): InputOutcome {
+  input(midi: number, now = Date.now(), velocity?: number): InputOutcome {
     if (this.finished) return 'done';
-    const want = noteToMidi(this.notes[this.pos].pitch);
+    const note = this.notes[this.pos];
+    const want = noteToMidi(note.pitch);
     if (midi === want) {
+      this.hits.push({ index: this.pos, time: now, velocity, finger: note.finger, beats: note.beats });
       if (!this.missedHere) this.firstTry++;
       this.missedHere = false;
       this.pos++;

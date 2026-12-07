@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { parseNotes, splitIntoBars } from '../src/music/song';
+import { EXERCISES } from '../src/music/exercises';
 import { SONGS } from '../src/music/songs';
 import { noteToMidi } from '../src/music/theory';
 
@@ -18,7 +19,7 @@ describe('song format', () => {
   });
 });
 
-describe.each(SONGS.map((s) => [s.id, s] as const))('song %s', (_id, song) => {
+describe.each([...SONGS, ...EXERCISES].map((s) => [s.id, s] as const))('song %s', (_id, song) => {
   test('every bar is full', () => {
     const bars = splitIntoBars(song.notes, song.beatsPerBar);
     for (const bar of bars) {
@@ -33,6 +34,13 @@ describe.each(SONGS.map((s) => [s.id, s] as const))('song %s', (_id, song) => {
     }
   });
   test('ids are unique', () => {
-    expect(SONGS.filter((s) => s.id === song.id)).toHaveLength(1);
+    expect([...SONGS, ...EXERCISES].filter((s) => s.id === song.id)).toHaveLength(1);
   });
+});
+
+test('Hanon No. 1 right hand pattern', () => {
+  const h = EXERCISES.find((e) => e.id === 'ex-hanon1-rh')!;
+  expect(h.notes.slice(0, 8).map((n) => n.pitch).join(' ')).toBe('C4 E4 F4 G4 A4 G4 F4 E4');
+  expect(h.notes.slice(8, 16).map((n) => n.pitch).join(' ')).toBe('D4 F4 G4 A4 B4 A4 G4 F4');
+  expect(h.notes.slice(0, 8).map((n) => n.finger).join('')).toBe('12345432');
 });

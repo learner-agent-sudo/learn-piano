@@ -1,5 +1,6 @@
 import './style.css';
 import { startApp, type Route } from './ui/app';
+import { exercisesScreen } from './ui/screens/exercises';
 import { homeScreen } from './ui/screens/home';
 import { fingersLesson, keyboardLesson, lessonsScreen, positionLesson, readingLesson, rhythmLesson } from './ui/screens/lessons';
 import { readingCourse } from './ui/screens/readingCourse';
@@ -20,6 +21,7 @@ const routes: Route[] = [
   { pattern: /^\/lesson\/reading\/(treble|bass)$/, title: 'Reading notes', screen: readingLesson },
   { pattern: /^\/lesson\/rhythm$/, title: 'Rhythm', screen: rhythmLesson },
   { pattern: /^\/learn-reading\/(\d+)$/, title: 'How to read music', screen: readingCourse },
+  { pattern: /^\/exercises$/, title: 'Finger strength', screen: exercisesScreen },
   { pattern: /^\/settings$/, title: 'Settings', screen: settingsScreen },
   {
     pattern: /^\/sheets$/, title: 'My sheet music',

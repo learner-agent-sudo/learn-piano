@@ -3,7 +3,8 @@ import { freqToNearestMidi } from '../music/theory';
 import { NoteTracker } from './noteTracker';
 import { detectPitch, rms } from './yin';
 
-export type NoteListener = (midi: number) => void;
+/** velocity is 0..1: MIDI velocity / 127, or the mic loudness at the attack. */
+export type NoteListener = (midi: number, velocity?: number) => void;
 export type LevelListener = (level: number, heardMidi: number | null) => void;
 
 export interface NoteInput {
@@ -52,7 +53,7 @@ export class MicInput implements NoteInput {
       }
       this.onLevel?.(level, midi);
       const on = this.tracker.push({ midi, level });
-      if (on !== null) this.onNote(on);
+      if (on !== null) this.onNote(on, level);
     };
     this.timer = window.setInterval(tick, 30);
   }
@@ -70,7 +71,7 @@ export class MidiInput implements NoteInput {
   private access?: MIDIAccess;
   private handler = (e: MIDIMessageEvent) => {
     const midi = e.data ? parseMidiMessage(e.data) : null;
-    if (midi !== null) this.onNote(midi);
+    if (midi !== null) this.onNote(midi, e.data![2] / 127);
   };
 
   constructor(private onNote: NoteListener, private onDevices?: (names: string[]) => void) {}

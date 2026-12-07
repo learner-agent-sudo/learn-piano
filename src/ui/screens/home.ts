@@ -12,6 +12,7 @@ export function homeScreen(root: HTMLElement, ctx: Ctx): void {
     h('p', { class: 'muted' }, played ? `You've practised ${played} of ${SONGS.length} songs.` : 'New here? Start with the lessons, in order.'),
     h('div', { class: 'grid' },
       card('#/lessons', '📘', 'Lessons', 'The keyboard, finger numbers and reading notes.'),
+      card('#/exercises', '💪', 'Finger strength', 'Short daily exercises with a metronome and touch feedback.'),
       card('#/songs', '🎵', 'Songs', 'Play along: the app listens and tells you how you did.'),
       card('#/sheets', '📄', 'My sheet music', 'Import your own PDFs or photos to read from.'),
       card('#/settings', '⚙️', 'Settings', 'Microphone or MIDI, and display options.'),

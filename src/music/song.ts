@@ -23,6 +23,8 @@ export interface Song {
   tempo: number;
   notes: SongNote[];
   tip?: string;
+  /** Exercises get a metronome and touch/timing feedback. */
+  kind?: 'song' | 'exercise';
 }
 
 /**

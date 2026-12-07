@@ -23,6 +23,39 @@ export function handPositionAt(notes: SongNote[], start: number): Map<Finger, nu
   return pos;
 }
 
+export interface PositionSection {
+  /** Index into notes where this hand position starts. */
+  start: number;
+  pos: Map<Finger, number>;
+}
+
+/** Split a piece into hand positions; the hand moves at the start of each section. */
+export function handPositions(notes: SongNote[]): PositionSection[] {
+  const out: PositionSection[] = [];
+  let i = 0;
+  while (i < notes.length) {
+    const pos = handPositionAt(notes, i);
+    // Find where this position stops applying.
+    let j = i;
+    for (; j < notes.length; j++) {
+      const n = notes[j];
+      if (n.pitch === 'rest' || !n.finger) continue;
+      if (pos.get(n.finger) !== noteToMidi(n.pitch)) break;
+    }
+    out.push({ start: i, pos });
+    if (j === i) j++; // a note without a usable finger: skip it
+    i = j;
+  }
+  return out;
+}
+
+/** The section that contains note index i. */
+export function sectionAt(sections: PositionSection[], i: number): PositionSection | undefined {
+  let found: PositionSection | undefined;
+  for (const s of sections) if (s.start <= i) found = s;
+  return found;
+}
+
 /** Plain-language placement, e.g. "Right thumb (1) on C4 (middle C), 2 on D4…". */
 export function describePosition(pos: Map<Finger, number>, hand: 'R' | 'L'): string {
   const parts = [...pos.entries()].sort((a, b) => a[0] - b[0]).map(([f, m]) => {

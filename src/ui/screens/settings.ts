@@ -19,7 +19,7 @@ export function settingsScreen(root: HTMLElement, ctx: Ctx): void {
       h('h2', {}, 'How the app hears you'),
       opt('mic', '🎤 Microphone', micSupported(), 'Works on every device. Best for one note at a time in a quiet room. Put the device near the piano.'),
       opt('midi', '🎹 MIDI cable / Bluetooth MIDI', midiSupported(),
-        midiSupported() ? 'Exact notes from a digital piano. Connect it before starting a song.'
+        midiSupported() ? 'Exact notes and touch from a digital piano. Roland E-X10: USB cable from its USB COMPUTER port to this computer, then refresh this page.'
           : 'Not available in this browser. iPhone and iPad browsers have no Web MIDI; use Chrome on Mac or Android. A native iPad app is planned.'),
       h('h2', {}, 'Display'),
       h('label', { class: 'card row' },

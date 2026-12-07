@@ -1,6 +1,7 @@
 // Built-in pieces. All melodies are traditional or long out of copyright
 // (public domain). Finger numbers are beginner suggestions in "C position":
 // right hand thumb (1) on middle C, left hand little finger (5) on the C below.
+import { EXERCISES } from './exercises';
 import { parseNotes, type Song } from './song';
 
 export const SONGS: Song[] = [
@@ -100,6 +101,7 @@ export const SONGS: Song[] = [
   },
 ];
 
+/** Finds a song or an exercise by id. */
 export function findSong(id: string): Song | undefined {
-  return SONGS.find((s) => s.id === id);
+  return SONGS.find((s) => s.id === id) ?? EXERCISES.find((s) => s.id === id);
 }

@@ -51,3 +51,14 @@ describe('PracticeSession', () => {
     expect(s.result().comments.join(' ')).toMatch(/finger 3/);
   });
 });
+
+test('records hits with time and velocity', () => {
+  const s = new PracticeSession(song);
+  s.input(m('E4'), 100, 0.5);
+  s.input(m('C4'), 500, 0.9); // wrong
+  s.input(m('D4'), 900, 0.7);
+  expect(s.hits).toEqual([
+    { index: 0, time: 100, velocity: 0.5, finger: 3, beats: 1 },
+    { index: 1, time: 900, velocity: 0.7, finger: 2, beats: 1 },
+  ]);
+});

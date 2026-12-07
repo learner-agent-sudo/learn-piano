@@ -4,10 +4,11 @@ import { findSong } from '../../music/songs';
 import { midiToNote, noteToMidi } from '../../music/theory';
 import { PracticeSession } from '../../practice/engine';
 import type { NoteInput } from '../../audio/input';
-import { playMidi, playSong } from '../../audio/synth';
+import { playMidi, playSong, startMetronome } from '../../audio/synth';
+import { exerciseComments, exerciseStats } from '../../practice/exerciseStats';
 import { Keyboard } from '../keyboard';
 import { ScoreView } from '../score';
-import { describePosition, handPositionAt } from '../../music/handPosition';
+import { describePosition, handPositions, sectionAt } from '../../music/handPosition';
 
 export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]): Promise<() => void> {
   const song = findSong(id);
@@ -30,6 +31,23 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   const resultBox = h('div', { class: 'result' });
   const [lo, hi] = song.clef === 'bass' ? [36, 60] : [55, 79];
   const kb = new Keyboard(lo, hi);
+  const isExercise = song.kind === 'exercise';
+  let tempo = song.tempo;
+  let stopClick: (() => void) | undefined;
+  const tempoLabel = h('span', {}, `${tempo} bpm`);
+  const clickBtn = h('button', { class: 'btn' }, '🥁 Metronome');
+  const toggleClick = (on = !stopClick) => {
+    stopClick?.();
+    stopClick = on ? startMetronome(tempo, song.beatsPerBar) : undefined;
+    clickBtn.classList.toggle('primary', !!stopClick);
+  };
+  clickBtn.addEventListener('click', () => toggleClick());
+  const tempoInput = h('input', { type: 'range', min: 40, max: 120, step: 5, value: tempo, 'aria-label': 'Tempo' });
+  tempoInput.addEventListener('input', () => {
+    tempo = Number(tempoInput.value);
+    tempoLabel.textContent = `${tempo} bpm`;
+    if (stopClick) toggleClick(true);
+  });
 
   root.append(
     h('h1', {}, song.title),
@@ -39,6 +57,8 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
       listenBtn,
       h('button', { class: 'btn', onclick: () => hear() }, '🔊 Hear it'),
       h('button', { class: 'btn', onclick: () => restart() }, '↺ Restart')),
+    isExercise ? h('div', { class: 'row' }, clickBtn, h('span', {}, 'Speed: '), tempoInput, tempoLabel,
+      h('span', { class: 'muted' }, settings.input === 'mic' ? 'Tip: MIDI gives the most accurate touch readings.' : '')) : '',
     h('div', { class: 'status' },
       h('span', {}, 'Next: ', next), h('span', {}, 'Heard: ', heard), h('div', { class: 'meter', title: 'Loudness' }, meterFill), message),
     ready,
@@ -52,13 +72,14 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
 
   // Index into song.notes (which includes rests) for each playable note.
   const songIndex = song.notes.flatMap((n, i) => (n.pitch === 'rest' ? [] : [i]));
-  let lastPosKey = '';
+  const sections = handPositions(song.notes);
+  let lastSection: unknown = null;
   const showNext = () => {
     const n = session.expected;
-    const pos = n ? handPositionAt(song.notes, songIndex[session.position]) : new Map();
-    const key = [...pos.entries()].join();
-    if (key !== lastPosKey) {
-      lastPosKey = key;
+    const section = n ? sectionAt(sections, songIndex[session.position]) : undefined;
+    const pos = section?.pos ?? new Map();
+    if (section !== lastSection) {
+      lastSection = section;
       kb.setPosition(pos);
       if (n) {
         clear(ready).append(
@@ -74,10 +95,10 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
     next.textContent = n ? `${n.pitch.replace(/\d/, '')}${n.finger ? ` (finger ${n.finger})` : ''}` : 'done!';
   };
 
-  const onNote = (midi: number) => {
+  const onNote = (midi: number, velocity?: number) => {
     heard.textContent = midiToNote(midi);
     const pos = session.position;
-    const outcome = session.input(midi);
+    const outcome = session.input(midi, Date.now(), velocity);
     if (outcome === 'ignored') return;
     const ok = outcome === 'correct' || outcome === 'done';
     kb.flash(midi, ok);
@@ -90,21 +111,24 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
       const diff = midi - noteToMidi(want);
       message.textContent = Math.abs(diff) === 12 ? 'Right letter, wrong octave' : diff > 0 ? 'Too high' : 'Too low';
     }
+    showNext();
     if (outcome === 'done') finish();
-    else showNext();
   };
 
   const finish = () => {
+    const source = input?.kind ?? settings.input;
     stopListening();
+    toggleClick(false);
     const r = session.result();
+    const comments = isExercise ? [...r.comments.slice(0, 2), ...exerciseComments(exerciseStats(session.hits), tempo, source)] : r.comments;
     const best = ctx.store.recordSong(ctx.profile.id, song.id, r.accuracy);
     clear(resultBox).append(h('div', { class: 'card' },
       h('div', { class: 'score-big' }, `${Math.round(r.accuracy * 100)}%`),
       h('div', { class: 'muted' }, `${r.firstTry} of ${r.total} notes right first time · best ${Math.round(best.bestAccuracy * 100)}% · played ${best.plays}×`),
-      h('ul', {}, ...r.comments.map((c) => h('li', {}, c))),
+      h('ul', {}, ...comments.map((c) => h('li', {}, c))),
       h('div', { class: 'row' },
         h('button', { class: 'btn primary', onclick: () => restart() }, 'Try again'),
-        h('a', { class: 'btn', href: '#/songs' }, 'More songs'))));
+        isExercise ? h('a', { class: 'btn', href: '#/exercises' }, 'More exercises') : h('a', { class: 'btn', href: '#/songs' }, 'More songs'))));
     resultBox.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -147,7 +171,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
 
   const restart = () => {
     session = new PracticeSession(song);
-    lastPosKey = '';
+    lastSection = null;
     for (let k = 0; k < score.noteCount; k++) score.setState(k, null);
     clear(resultBox);
     message.textContent = '';
@@ -164,5 +188,6 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   return () => {
     stopListening();
     stopPlayback?.();
+    stopClick?.();
   };
 }

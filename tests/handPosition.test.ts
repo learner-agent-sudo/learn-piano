@@ -1,5 +1,6 @@
+import { EXERCISES } from '../src/music/exercises';
 import { expect, test } from 'vitest';
-import { describePosition, handPositionAt } from '../src/music/handPosition';
+import { describePosition, handPositionAt, handPositions, sectionAt } from '../src/music/handPosition';
 import { parseNotes } from '../src/music/song';
 import { findSong } from '../src/music/songs';
 import { noteToMidi } from '../src/music/theory';
@@ -29,4 +30,26 @@ test('thumb-under scale fingering splits into two positions', () => {
   const notes = parseNotes('C4:1:1 D4:1:2 E4:1:3 F4:1:1 G4:1:2');
   expect(handPositionAt(notes, 0).size).toBe(3);
   expect(handPositionAt(notes, 3).get(1)).toBe(65);
+});
+
+
+
+
+test('finger taps are one hand position', () => {
+  const s = handPositions(EXERCISES.find((e) => e.id === 'ex-taps-rh')!.notes);
+  expect(s).toHaveLength(1);
+  expect(s[0].pos.size).toBe(5);
+});
+
+test('sections for the thumb-under scale and Twinkle', () => {
+  const scale = handPositions(EXERCISES.find((e) => e.id === 'ex-scale-c-rh')!.notes);
+  expect(scale.map((x) => x.start)).toEqual([0, 3, 12]);
+  const tw = handPositions(findSong('twinkle')!.notes);
+  expect(sectionAt(tw, 0)!.pos.get(5)).toBe(noteToMidi('A4'));
+  expect(sectionAt(tw, 7)!.pos.get(4)).toBe(noteToMidi('F4'));
+});
+
+test('Hanon moves one key per bar', () => {
+  const s = handPositions(EXERCISES.find((e) => e.id === 'ex-hanon1-rh')!.notes);
+  expect(s.map((x) => x.start)).toEqual([0, 8, 16, 24, 32]);
 });
