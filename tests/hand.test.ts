@@ -60,3 +60,12 @@ test('keyboard range covers the notes with room for the hand', () => {
   const [clo, chi] = keyboardRange([60, 67], true);
   expect(chi - clo).toBeLessThan(hi - lo);
 });
+
+test('each drawn hand is named on its wrist', () => {
+  const tips = tipsAt([15, 45, 75, 105, 135]);
+  expect(drawHand(placeHand(tips, 'R'), tips).querySelector('.hand-name')!.textContent).toBe('Right hand');
+  const lt = tipsAt([135, 105, 75, 45, 15]);
+  const l = drawHand(placeHand(lt, 'L'), lt);
+  expect(l.classList.contains('left')).toBe(true);
+  expect(l.querySelector('.hand-name')!.textContent).toBe('Left hand');
+});

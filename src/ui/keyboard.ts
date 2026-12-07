@@ -6,6 +6,8 @@ import { completePosition, drawHand, placeHand, type Point } from './hand';
 const SVG = 'http://www.w3.org/2000/svg';
 /** Room below the keys for the hands' wrists (keyboard units). */
 const HAND_ROOM = 80;
+/** Height of the key-name strip above the keys when hands are shown. */
+const LABEL_STRIP = 16;
 
 /** A keyboard range (white keys at both ends) around these notes, with room for a hand. */
 export function keyboardRange(midis: number[], compact = false): [number, number] {
@@ -34,7 +36,9 @@ export class Keyboard {
     for (let m = low; m <= high; m++) if (isWhiteKey(m)) whites.push(m);
     const W = 30, H = 120;
     this.el = document.createElementNS(SVG, 'svg');
-    this.el.setAttribute('viewBox', `0 0 ${whites.length * W} ${H + (opts.hands ? HAND_ROOM : 0)}`);
+    // With hands, the key names go in a strip above the keys, where the hands can't hide them.
+    const strip = opts.hands ? LABEL_STRIP : 0;
+    this.el.setAttribute('viewBox', `0 ${-strip} ${whites.length * W} ${H + strip + (opts.hands ? HAND_ROOM : 0)}`);
     this.el.setAttribute('class', 'keyboard' + (opts.hands ? ' with-hands' : ''));
     const blackLayer: [number, number][] = [];
     let x = 0;
@@ -42,7 +46,7 @@ export class Keyboard {
       if (isWhiteKey(m)) {
         this.addKey(m, x, 0, W, H, 'white');
         const name = midiToNote(m);
-        if (opts.labels !== false) this.addLabel(m, x + W / 2, H - 10, name.startsWith('C') ? name : name[0]);
+        if (opts.labels !== false) this.addLabel(m, x + W / 2, opts.hands ? -5 : H - 10, name.startsWith('C') ? name : name[0]);
         x += W;
       } else blackLayer.push([m, x]);
     }
@@ -131,7 +135,11 @@ export class Keyboard {
     this.el.querySelectorAll('.finger-badge, .pos-finger').forEach((b) => b.remove());
     if (this.handLayer) {
       // The drawn hand carries the finger numbers.
-      for (const midi of this.position.keys()) this.keys.get(midi)?.classList.add('in-position');
+      this.labels.forEach((l) => l.classList.remove('in-position'));
+      for (const midi of this.position.keys()) {
+        this.keys.get(midi)?.classList.add('in-position');
+        this.labels.get(midi)?.classList.add('in-position');
+      }
       if (this.target !== null) this.keys.get(this.target)?.classList.add('target');
       this.drawHands();
       return;

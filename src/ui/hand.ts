@@ -84,7 +84,7 @@ export interface DrawOptions {
  * badge for a black key stays on the black key).
  */
 export function drawHand(p: HandPlacement, tips: Map<Finger, Point>, opts: DrawOptions = {}): SVGGElement {
-  const g = el('g', { class: 'hand' });
+  const g = el('g', { class: `hand ${p.mirror ? 'left' : 'right'}` });
   const img = el('image', { href: HAND_IMAGE.url, x: 0, y: 0, width: p.w, height: p.h, class: 'hand-img', preserveAspectRatio: 'none' });
   const t = p.mirror ? `translate(${p.x + p.w} ${p.y}) scale(-1 1)` : `translate(${p.x} ${p.y})`;
   const pic = el('g', { transform: t });
@@ -100,6 +100,11 @@ export function drawHand(p: HandPlacement, tips: Map<Finger, Point>, opts: DrawO
     n.textContent = String(f);
     g.append(n);
   }
+  // Name the hand on its wrist, so two hands are easy to tell apart.
+  const s = p.w / HAND_IMAGE.w;
+  const label = el('text', { x: p.x + p.w / 2 + (p.mirror ? -1 : 1) * 40 * s, y: p.y + 560 * s, class: 'hand-name' });
+  label.textContent = p.mirror ? 'Left hand' : 'Right hand';
+  g.append(label);
   return g;
 }
 

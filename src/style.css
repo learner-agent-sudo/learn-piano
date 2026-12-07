@@ -48,6 +48,7 @@ input[type=text] { font-size: 1rem; padding: 10px; border-radius: 10px; border: 
 .key.hit { fill: #86efac !important; }
 .key.miss { fill: #fca5a5 !important; }
 .key-label { font-size: 11px; text-anchor: middle; fill: #888; pointer-events: none; }
+.key-label.in-position { fill: var(--ink); font-weight: 800; }
 .pos-finger { font-size: 15px; font-weight: 600; text-anchor: middle; fill: #c2410c; opacity: .55; pointer-events: none; }
 .finger-badge { font-size: 18px; font-weight: 700; text-anchor: middle; fill: var(--warn); pointer-events: none; }
 
@@ -82,6 +83,12 @@ input[type=text] { font-size: 1rem; padding: 10px; border-radius: 10px; border: 
 .hand .tip-number { font-size: 12px; font-weight: 800; text-anchor: middle; fill: #c2410c; }
 .hand .tip-badge.active { fill: #ea580c; stroke: #9a3412; animation: pulse 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .hand .tip-number.active { fill: #fff; }
+/* Left hand numbers in blue, right hand in orange, so the two hands are easy to tell apart. */
+.hand.left .tip-badge { stroke: #1d4ed8; }
+.hand.left .tip-number { fill: #1d4ed8; }
+.hand.left .tip-badge.active { fill: #2563eb; stroke: #1e3a8a; }
+.hand.left .tip-number.active { fill: #fff; }
+.hand-name { font-size: 11px; font-weight: 800; text-anchor: middle; fill: #7c3f1d; opacity: .85; }
 @keyframes pulse { 50% { transform: scale(1.25); } }
 
 .kb-wrap { position: relative; }
