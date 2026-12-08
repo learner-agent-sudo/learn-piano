@@ -7,6 +7,7 @@ import { readingCourse } from './ui/screens/readingCourse';
 import { practiceScreen } from './ui/screens/practice';
 import { profilesScreen } from './ui/screens/profiles';
 import { settingsScreen } from './ui/screens/settings';
+import { movesLesson } from './ui/screens/movesLesson';
 import { songsScreen } from './ui/screens/songs';
 
 const routes: Route[] = [
@@ -18,6 +19,7 @@ const routes: Route[] = [
   { pattern: /^\/lesson\/position$/, title: 'Hand position', screen: (root) => positionLesson(root) },
   { pattern: /^\/lesson\/keyboard$/, title: 'Find the keys', screen: keyboardLesson },
   { pattern: /^\/lesson\/fingers$/, title: 'Finger numbers', screen: fingersLesson },
+  { pattern: /^\/lesson\/moves$/, title: 'Moving your hand', screen: (root) => movesLesson(root) },
   { pattern: /^\/lesson\/reading\/(treble|bass)$/, title: 'Reading notes', screen: readingLesson },
   { pattern: /^\/lesson\/rhythm$/, title: 'Rhythm', screen: rhythmLesson },
   { pattern: /^\/learn-reading\/(\d+)$/, title: 'How to read music', screen: readingCourse },
