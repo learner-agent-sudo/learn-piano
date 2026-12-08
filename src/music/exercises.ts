@@ -56,4 +56,36 @@ export const EXERCISES: Song[] = [
     tip: 'Going up, finger 3 crosses over the thumb to play A. Coming down, the thumb passes under to play F.',
     notes: parseNotes('C3:1:5 D3:1:4 E3:1:3 F3:1:2 | G3:1:1 A3:1:3 B3:1:2 C4:1:1 | B3:1:2 A3:1:3 G3:1:1 F3:1:2 | E3:1:3 D3:1:4 C3:2:5'),
   }),
+  ex({
+    id: 'ex-shift-rh', title: 'Moving the hand: shift (right hand)', level: 2, hand: 'R', clef: 'treble', beatsPerBar: 4, tempo: 60,
+    tip: 'Play in C position, then lift the whole hand in the rest and put the thumb down on G. Keep the hand shape while it moves.',
+    notes: parseNotes(`C4:1:1 D4:1:2 E4:1:3 F4:1:4 | G4:2:5 rest:2 | G4:1:1 A4:1:2 B4:1:3 C5:1:4 | D5:2:5 rest:2 |
+      D5:1:5 C5:1:4 B4:1:3 A4:1:2 | G4:2:1 rest:2 | G4:1:5 F4:1:4 E4:1:3 D4:1:2 | C4:2:1 rest:2`),
+  }),
+  ex({
+    id: 'ex-shift-lh', title: 'Moving the hand: shift (left hand)', level: 2, hand: 'L', clef: 'bass', beatsPerBar: 4, tempo: 60,
+    tip: 'Play in C position, then lift the whole hand in the rest and put the little finger down on G. Keep the hand shape while it moves.',
+    notes: parseNotes(`C3:1:5 D3:1:4 E3:1:3 F3:1:2 | G3:2:1 rest:2 | G3:1:5 A3:1:4 B3:1:3 C4:1:2 | D4:2:1 rest:2 |
+      D4:1:1 C4:1:2 B3:1:3 A3:1:4 | G3:2:5 rest:2 | G3:1:1 F3:1:2 E3:1:3 D3:1:4 | C3:2:5 rest:2`),
+  }),
+  ex({
+    id: 'ex-stretch-rh', title: 'Moving the hand: stretch (right hand)', level: 2, hand: 'R', clef: 'treble', beatsPerBar: 4, tempo: 60,
+    tip: 'Keep the hand in C position. The little finger reaches out to A and comes back; then the thumb reaches down to B and comes back.',
+    notes: parseNotes(`C4:1:1 E4:1:3 G4:1:5 A4:1:5 | G4:1:5 E4:1:3 C4:1:1 B3:1:1 | C4:1:1 E4:1:3 G4:1:5 A4:1:5 | G4:1:5 E4:1:3 C4:2:1`),
+  }),
+  ex({
+    id: 'ex-stretch-lh', title: 'Moving the hand: stretch (left hand)', level: 2, hand: 'L', clef: 'bass', beatsPerBar: 4, tempo: 60,
+    tip: 'Keep the hand in C position. The thumb reaches out to A and comes back to G.',
+    notes: parseNotes(`C3:1:5 E3:1:3 G3:1:1 A3:1:1 | G3:1:1 E3:1:3 C3:2:5 | C3:1:5 E3:1:3 G3:1:1 A3:1:1 | G3:1:1 E3:1:3 C3:2:5`),
+  }),
+  ex({
+    id: 'ex-thumb-rh', title: 'Moving the hand: thumb under, finger over (right hand)', level: 2, hand: 'R', clef: 'treble', beatsPerBar: 4, tempo: 60,
+    tip: 'Going up, tuck the thumb under finger 3 to play F. Coming down, bring finger 3 over the thumb to play E. Keep the wrist level and still.',
+    notes: parseNotes(`C4:1:1 D4:1:2 E4:1:3 F4:1:1 | E4:1:3 D4:1:2 C4:2:1 | C4:1:1 D4:1:2 E4:1:3 F4:1:1 | E4:1:3 D4:1:2 C4:2:1`),
+  }),
+  ex({
+    id: 'ex-thumb-lh', title: 'Moving the hand: thumb under, finger over (left hand)', level: 2, hand: 'L', clef: 'bass', beatsPerBar: 4, tempo: 60,
+    tip: 'Thumb on middle C. Going down, tuck the thumb under finger 3 to play G. Coming up, bring finger 3 over the thumb to play A.',
+    notes: parseNotes(`C4:1:1 B3:1:2 A3:1:3 G3:1:1 | A3:1:3 B3:1:2 C4:2:1 | C4:1:1 B3:1:2 A3:1:3 G3:1:1 | A3:1:3 B3:1:2 C4:2:1`),
+  }),
 ];

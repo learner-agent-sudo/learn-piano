@@ -103,3 +103,17 @@ test('shift: the whole hand moves to a new place', () => {
   const left = classifyMove(nt('A4', 2), nt('E4', 3), gPos, cPos, 'R');
   expect(left).toMatchObject({ kind: 'shift', right: false });
 });
+
+import { movesIn } from '../src/music/handPosition';
+test.each([
+  ['ex-shift-rh', ['shift', 'shift']],
+  ['ex-shift-lh', ['shift', 'shift']],
+  ['ex-stretch-rh', ['stretch', 'back', 'stretch', 'back', 'stretch', 'back']],
+  ['ex-stretch-lh', ['stretch', 'back', 'stretch', 'back']],
+  ['ex-thumb-rh', ['thumb-under', 'finger-over', 'thumb-under', 'finger-over']],
+  ['ex-thumb-lh', ['thumb-under', 'finger-over', 'thumb-under', 'finger-over']],
+  ['ex-scale-c-rh', ['thumb-under', 'finger-over']],
+])('%s teaches the moves its name says', (id, kinds) => {
+  const e = EXERCISES.find((x) => x.id === id)!;
+  expect(movesIn(e.notes, e.hand).map((m) => m.move.kind)).toEqual(kinds);
+});

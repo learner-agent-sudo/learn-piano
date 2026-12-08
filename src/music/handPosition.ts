@@ -140,12 +140,13 @@ export function classifyMove(
   const common = [...after.keys()].filter((g) => before.has(g));
   const moved = common.filter((g) => before.get(g) !== after.get(g));
   const others = moved.filter((g) => g !== f);
-  if (others.length === 0 && (f === 1 || f === 5) && common.some((g) => g !== f)) {
-    const was = before.get(f);
-    const keys = [...before.entries()].filter(([g]) => g !== f).map(([, m]) => m);
-    const lo = Math.min(...keys), hi = Math.max(...keys);
-    // Little finger reaches away from the thumb; thumb reaches away from the little finger.
-    // How far past the other fingers the key is (towards this finger's side).
+  // The other fingers, from either position (a position only lists the
+  // fingers it uses; unlisted fingers are taken to stay where they were).
+  const rest = [...before.entries(), ...after.entries()].filter(([g]) => g !== f).map(([, m]) => m);
+  if (others.length === 0 && (f === 1 || f === 5) && rest.length) {
+    const lo = Math.min(...rest), hi = Math.max(...rest);
+    const was = before.get(f) ?? (from.finger === f ? from.midi : undefined);
+    // How far past the other fingers a key is (towards this finger's side).
     const past = (m: number) => ((f === 5) === (dir === 1) ? m - hi : lo - m);
     if (was === undefined) {
       if (past(to.midi) > 0 && past(to.midi) <= STRETCH_MAX + 2) return { kind: 'stretch', finger: f, right, label: `↔️ Stretch finger ${f}` };
@@ -158,4 +159,22 @@ export function classifyMove(
   const delta = moved.length ? after.get(moved[0])! - before.get(moved[0])! : to.midi - from.midi;
   const shiftRight = delta === 0 ? right : delta > 0;
   return { kind: 'shift', finger: f, right: shiftRight, semitones: Math.abs(delta), label: shiftRight ? '➡️ Move your hand right' : '⬅️ Move your hand left' };
+}
+
+/** Every hand move in a piece: the index of the first note after it, and what kind of move it is. */
+export function movesIn(notes: SongNote[], hand: 'R' | 'L' = 'R'): { index: number; move: Move }[] {
+  const sections = handPositions(notes, hand);
+  const out: { index: number; move: Move }[] = [];
+  for (let k = 1; k < sections.length; k++) {
+    const to = notes[sections[k].start];
+    let i = sections[k].start - 1;
+    while (i >= 0 && notes[i].pitch === 'rest') i--;
+    const from = notes[i];
+    if (!to?.finger || !from?.finger || to.pitch === 'rest') continue;
+    out.push({
+      index: sections[k].start,
+      move: classifyMove({ midi: noteToMidi(from.pitch), finger: from.finger }, { midi: noteToMidi(to.pitch), finger: to.finger }, sections[k - 1].pos, sections[k].pos, hand),
+    });
+  }
+  return out;
 }
