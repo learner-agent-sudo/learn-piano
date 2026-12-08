@@ -1,8 +1,11 @@
 import type { Ctx } from '../app';
 import { clear, h } from '../dom';
 import { midiSupported, micSupported } from '../../audio/input';
+import { micTestPanel } from '../micTest';
 
-export function settingsScreen(root: HTMLElement, ctx: Ctx): void {
+export function settingsScreen(root: HTMLElement, ctx: Ctx): () => void {
+  // Kept across redraws so a running test isn't lost when a setting changes.
+  const micTest = micTestPanel();
   const draw = () => {
     clear(root);
     const data = ctx.data();
@@ -18,6 +21,7 @@ export function settingsScreen(root: HTMLElement, ctx: Ctx): void {
       h('h1', {}, 'Settings'),
       h('h2', {}, 'How the app hears you'),
       opt('mic', '🎤 Microphone', micSupported(), 'Works on every device. Best for one note at a time in a quiet room. Put the device near the piano.'),
+      micTest.el,
       opt('midi', '🎹 MIDI cable / Bluetooth MIDI', midiSupported(),
         midiSupported() ? 'Exact notes and touch from a digital piano. Roland E-X10: USB cable from its USB COMPUTER port to this computer, then refresh this page.'
           : 'Not available in this browser. iPhone and iPad browsers have no Web MIDI; use Chrome on Mac or Android. A native iPad app is planned.'),
@@ -25,7 +29,10 @@ export function settingsScreen(root: HTMLElement, ctx: Ctx): void {
       h('label', { class: 'card row' },
         h('input', { type: 'checkbox', checked: data.settings.showNoteNames, onchange: (e: Event) => set({ showNoteNames: (e.target as HTMLInputElement).checked }) }),
         h('div', {}, h('strong', {}, 'Show note names under the notes'), h('div', { class: 'muted' }, 'Helpful at first. Turn it off to practise reading.'))),
+      h('h2', {}, 'About'),
+      h('p', { class: 'muted' }, `App version: ${__APP_VERSION__}. To get the newest version, reload the page while online.`),
     );
   };
   draw();
+  return micTest.stop;
 }

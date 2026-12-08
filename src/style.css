@@ -121,3 +121,8 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.1
 }
 .stars { margin-left: auto; color: #f59e0b; letter-spacing: 2px; font-size: 1.1rem; }
 .song-card h2 { margin: 10px 0 6px; }
+
+/* Microphone test in Settings */
+.mic-test { display: grid; gap: 10px; }
+.mic-test .meter { width: 100%; max-width: 360px; height: 14px; }
+.mic-test .report { width: 100%; font: 12px/1.4 ui-monospace, monospace; border-radius: 8px; border: 1px solid #d6d1c4; padding: 8px; }
