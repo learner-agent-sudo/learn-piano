@@ -1,6 +1,6 @@
 // Draws a Song with VexFlow and lets the practice screen highlight notes.
 import { Accidental, Annotation, Beam, Dot, Formatter, Renderer, Stave, StaveConnector, StaveNote, Voice } from 'vexflow/bravura';
-import { splitIntoBars, type Song } from '../music/song';
+import { splitIntoBars, timeSignatureOf, type Song } from '../music/song';
 import { toVexKey } from '../music/theory';
 
 const DURATIONS: Record<string, string> = {
@@ -45,12 +45,13 @@ export class ScoreView {
       const x = left + (first ? 0 : clefW + col * barW);
       const stave = new Stave(x, 20 + line * lineH, barW + (first ? clefW : 0));
       if (first) stave.addClef(song.clef);
-      if (b === 0) stave.addTimeSignature(`${song.beatsPerBar}/4`);
+      if (b === 0) stave.addTimeSignature(timeSignatureOf(song).join('/'));
       if (b === bars.length - 1) stave.setEndBarType(3); // final double bar
       stave.setContext(ctx).draw();
 
       const notes = bar.map((n) => this.makeNote(n.pitch, n.beats, n.finger));
-      const voice = new Voice({ numBeats: song.beatsPerBar, beatValue: 4 }).setStrict(false);
+      const [numBeats, beatValue] = timeSignatureOf(song);
+      const voice = new Voice({ numBeats, beatValue }).setStrict(false);
       voice.addTickables(notes);
       // Beam before formatting: beaming can flip stems, which moves the finger numbers.
       const beams = Beam.generateBeams(notes);

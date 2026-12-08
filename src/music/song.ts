@@ -18,13 +18,22 @@ export interface Song {
   level: 1 | 2 | 3;
   hand: Hand;
   clef: Clef;
-  /** Beats per bar; the beat is always a quarter note in stage 1. */
+  /** Quarter-note beats per bar (3/8 is 1.5). */
   beatsPerBar: number;
+  /** Time signature to show, when it is not "beatsPerBar/4" (for example "3/8"). */
+  timeSignature?: string;
   tempo: number;
   notes: SongNote[];
   tip?: string;
   /** Exercises get a metronome and touch/timing feedback. */
   kind?: 'song' | 'exercise';
+}
+
+/** The time signature as [top, bottom] numbers, e.g. [3, 8]. */
+export function timeSignatureOf(song: Pick<Song, 'beatsPerBar' | 'timeSignature'>): [number, number] {
+  if (!song.timeSignature) return [song.beatsPerBar, 4];
+  const [top, bottom] = song.timeSignature.split('/').map(Number);
+  return [top, bottom];
 }
 
 /**

@@ -69,3 +69,25 @@ describe.each([...SONGS, ...EXERCISES].map((s) => [s.id, s] as const))('fingerin
     }
   });
 });
+
+import { leftHandCopy } from '../src/music/songs';
+import { timeSignatureOf } from '../src/music/song';
+test('left-hand copies are an octave lower with mirrored fingers', () => {
+  const rh = SONGS.find((s) => s.id === 'saints')!;
+  const lh = SONGS.find((s) => s.id === 'saints-lh')!;
+  expect(lh).toEqual(leftHandCopy(rh));
+  expect(lh.hand).toBe('L');
+  const firstR = rh.notes.find((n) => n.pitch !== 'rest')!, firstL = lh.notes.find((n) => n.pitch !== 'rest')!;
+  expect(noteToMidi(firstL.pitch)).toBe(noteToMidi(firstR.pitch) - 12);
+  expect(firstL.finger).toBe(6 - firstR.finger!);
+  expect(SONGS.find((s) => s.id === 'jingle-bells-lh')!.title).toBe('Jingle Bells (chorus, left hand)');
+  expect(lh.title).toBe('When the Saints Go Marching In (left hand)');
+});
+
+test('a time signature, when given, matches the bar length', () => {
+  for (const s of [...SONGS, ...EXERCISES]) {
+    const [top, bottom] = timeSignatureOf(s);
+    expect(top * 4 / bottom, s.id).toBeCloseTo(s.beatsPerBar);
+  }
+  expect(timeSignatureOf(SONGS.find((s) => s.id === 'fur-elise')!)).toEqual([3, 8]);
+});

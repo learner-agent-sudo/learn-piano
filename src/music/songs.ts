@@ -2,7 +2,8 @@
 // (public domain). Finger numbers are beginner suggestions in "C position":
 // right hand thumb (1) on middle C, left hand little finger (5) on the C below.
 import { EXERCISES } from './exercises';
-import { parseNotes, type Song } from './song';
+import { midiToNote, noteToMidi } from './theory';
+import { parseNotes, type Finger, type Song } from './song';
 
 export const SONGS: Song[] = [
   {
@@ -253,7 +254,109 @@ export const SONGS: Song[] = [
       C5:1:4 D5:0.5:5 C5:0.5:4 B4:0.5:3 A4:0.5:2 | B4:1:3 C5:0.5:4 B4:0.5:3 A4:0.5:2 G4:0.5:1 |
       A4:1:3 B4:0.5:4 A4:0.5:3 G4:0.5:2 F#4:0.5:1 | G4:3:2`),
   },
+  {
+    id: 'good-king-wenceslas',
+    title: 'Good King Wenceslas',
+    composer: 'Traditional (tune from Piae Cantiones, 1582)',
+    level: 2, hand: 'R', clef: 'treble', beatsPerBar: 4, tempo: 100,
+    tip: 'Thumb on G below middle C for the first half. In the second half the hand jumps up (thumb on middle C) and back.',
+    notes: parseNotes(`C4:1:4 C4:1:4 C4:1:4 D4:1:5 | C4:1:4 C4:1:4 G3:2:1 | A3:1:2 G3:1:1 A3:1:2 B3:1:3 | C4:2:4 C4:2:4 |
+      C4:1:4 C4:1:4 C4:1:4 D4:1:5 | C4:1:4 C4:1:4 G3:2:1 | A3:1:2 G3:1:1 A3:1:2 B3:1:3 | C4:2:4 C4:2:4 |
+      G4:1:5 F4:1:4 E4:1:3 D4:1:2 | E4:1:3 D4:1:2 C4:2:1 | A3:1:2 G3:1:1 A3:1:2 B3:1:3 | C4:2:4 C4:2:4 |
+      G3:1:1 G3:1:1 A3:1:2 B3:1:3 | C4:1:4 C4:1:4 D4:2:5 | G4:1:5 F4:1:4 E4:1:3 D4:1:2 | C4:2:1 F4:2:4 | C4:4:1`),
+  },
+  {
+    id: 'deck-the-halls',
+    title: 'Deck the Halls',
+    composer: 'Traditional Welsh',
+    level: 3, hand: 'R', clef: 'treble', beatsPerBar: 4, tempo: 100,
+    tip: 'In "C B C" the hand moves down one key (thumb on B). In the third line the thumb passes under to A, then finger 3 crosses back over.',
+    notes: parseNotes(`G4:1.5:5 F4:0.5:4 E4:1:3 D4:1:2 | C4:1:1 D4:1:2 E4:1:3 C4:1:1 |
+      D4:0.5:2 E4:0.5:3 F4:0.5:4 D4:0.5:2 E4:1.5:3 D4:0.5:2 | C4:1:2 B3:1:1 C4:2:2 |
+      G4:1.5:5 F4:0.5:4 E4:1:3 D4:1:2 | C4:1:1 D4:1:2 E4:1:3 C4:1:1 |
+      D4:0.5:2 E4:0.5:3 F4:0.5:4 D4:0.5:2 E4:1.5:3 D4:0.5:2 | C4:1:2 B3:1:1 C4:2:2 |
+      D4:1.5:1 E4:0.5:2 F4:1:3 D4:1:1 | E4:1.5:2 F4:0.5:3 G4:1:4 D4:1:1 |
+      E4:0.5:1 F4:0.5:2 G4:1:3 A4:0.5:1 B4:0.5:2 C5:1:3 | B4:1:2 A4:1:1 G4:2:3 |
+      G4:1.5:5 F4:0.5:4 E4:1:3 D4:1:2 | C4:1:1 D4:1:2 E4:1:3 C4:1:1 |
+      A4:0.5:3 A4:0.5:3 A4:0.5:3 A4:0.5:3 G4:1.5:2 F4:0.5:1 | E4:1:3 D4:1:2 C4:2:1`),
+  },
+  {
+    id: 'silent-night',
+    title: 'Silent Night',
+    composer: 'F. X. Gruber (1818)',
+    level: 3, hand: 'R', clef: 'treble', beatsPerBar: 3, tempo: 80,
+    tip: 'Slow and smooth. Each line has its own hand place: watch the hand picture move before the line starts.',
+    notes: parseNotes(`G4:1.5:3 A4:0.5:4 G4:1:3 | E4:3:1 | G4:1.5:3 A4:0.5:4 G4:1:3 | E4:3:1 |
+      D5:2:5 D5:1:5 | B4:3:3 | C5:2:4 C5:1:4 | G4:3:1 |
+      A4:2:2 A4:1:2 | C5:1.5:4 B4:0.5:3 A4:1:2 | G4:1.5:1 A4:0.5:2 G4:1:1 | E4:3:1 |
+      A4:2:2 A4:1:2 | C5:1.5:4 B4:0.5:3 A4:1:2 | G4:1.5:1 A4:0.5:2 G4:1:1 | E4:3:1 |
+      D5:2:3 D5:1:3 | F5:1.5:5 D5:0.5:3 B4:1:1 | C5:3:2 | E5:3:4 |
+      C5:1:5 G4:1:2 E4:1:1 | G4:1.5:5 F4:0.5:4 D4:1:2 | C4:3:1`),
+  },
+  {
+    id: 'auld-lang-syne',
+    title: 'Auld Lang Syne',
+    composer: 'Traditional Scottish',
+    level: 2, hand: 'R', clef: 'treble', beatsPerBar: 4, tempo: 90,
+    tip: 'Starts with a pick-up note on beat 4. Thumb plays the low G, then moves to middle C.',
+    notes: parseNotes(`rest:3 G3:1:1 | C4:1.5:1 C4:0.5:1 C4:1:1 E4:1:3 | D4:1.5:2 C4:0.5:1 D4:1:2 E4:1:3 |
+      C4:1.5:1 C4:0.5:1 E4:1:3 G4:1:4 | A4:3:5 A4:1:5 | G4:1.5:4 E4:0.5:3 E4:1:3 C4:1:1 |
+      D4:1.5:2 C4:0.5:1 D4:1:2 E4:1:3 | C4:1.5:4 A3:0.5:2 A3:1:2 G3:1:1 | C4:3:4 rest:1`),
+  },
+  {
+    id: 'joy-to-the-world',
+    title: 'Joy to the World',
+    composer: 'Tune "Antioch", L. Mason (1839), after Handel',
+    level: 3, hand: 'R', clef: 'treble', beatsPerBar: 2, tempo: 90,
+    tip: 'The first line is a whole scale down: finger 3 crosses over the thumb on E. Then the thumb jumps to G.',
+    notes: parseNotes(`C5:1:5 B4:0.75:4 A4:0.25:3 | G4:1.5:2 F4:0.5:1 | E4:1:3 D4:1:2 | C4:1.5:1 G4:0.5:1 |
+      A4:1.5:2 A4:0.5:2 | B4:1.5:3 B4:0.5:3 | C5:1.5:4 C5:0.5:4 |
+      C5:0.5:4 B4:0.5:3 A4:0.5:2 G4:0.5:1 | G4:0.75:1 F4:0.25:3 E4:0.5:2 C5:0.5:5 |
+      C5:0.5:5 B4:0.5:4 A4:0.5:3 G4:0.5:2 | G4:0.75:2 F4:0.25:1 E4:0.5:3 E4:0.5:3 |
+      E4:0.5:3 E4:0.5:3 E4:0.5:3 E4:0.25:3 F4:0.25:4 | G4:1.5:5 F4:0.25:4 E4:0.25:3 |
+      D4:0.5:2 D4:0.5:2 D4:0.5:2 D4:0.25:2 E4:0.25:3 | F4:1.5:4 E4:0.25:3 D4:0.25:2 |
+      C4:0.5:1 C5:1:5 A4:0.5:3 | G4:0.75:2 F4:0.25:1 E4:0.5:3 F4:0.5:4 | E4:1:3 D4:1:2 | C4:2:1`),
+  },
+  {
+    id: 'fur-elise',
+    title: 'Für Elise (opening)',
+    composer: 'L. van Beethoven (1810)',
+    level: 3, hand: 'R', clef: 'treble', beatsPerBar: 1.5, timeSignature: '3/8', tempo: 50,
+    tip: 'Right hand only: the rests are where the left hand would play. Rock gently between E and D# with fingers 5 and 4.',
+    notes: parseNotes(`rest:1 E5:0.25:5 D#5:0.25:4 |
+      E5:0.25:5 D#5:0.25:4 E5:0.25:5 B4:0.25:2 D5:0.25:4 C5:0.25:3 |
+      A4:0.5:1 rest:0.25 C4:0.25:1 E4:0.25:2 A4:0.25:3 | B4:0.5:4 rest:0.25 E4:0.25:1 G#4:0.25:3 B4:0.25:4 |
+      C5:0.5:5 rest:0.25 E4:0.25:1 E5:0.25:5 D#5:0.25:4 |
+      E5:0.25:5 D#5:0.25:4 E5:0.25:5 B4:0.25:2 D5:0.25:4 C5:0.25:3 |
+      A4:0.5:1 rest:0.25 C4:0.25:1 E4:0.25:2 A4:0.25:3 | B4:0.5:4 rest:0.25 E4:0.25:1 C5:0.25:4 B4:0.25:3 |
+      A4:1.5:2`),
+  },
 ];
+
+/**
+ * A left-hand copy of a right-hand song that stays in the C position
+ * (C4 to G4, thumb on C): one octave lower, fingers mirrored (C is 5, G is 1).
+ */
+export function leftHandCopy(song: Song): Song {
+  return {
+    ...song,
+    id: `${song.id}-lh`,
+    title: `${song.title.replace(/ \((.*)\)$/, ' ($1, left hand)').replace(/^([^(]*)$/, '$1 (left hand)')}`,
+    hand: 'L',
+    clef: 'bass',
+    tip: 'Left hand: little finger (5) on the C below middle C, thumb (1) on G.',
+    notes: song.notes.map((n) => {
+      if (n.pitch === 'rest') return n;
+      const midi = noteToMidi(n.pitch);
+      if (midi < 60 || midi > 67 || n.finger === undefined) throw new Error(`${song.id}: ${n.pitch} is outside the C position`);
+      return { ...n, pitch: midiToNote(midi - 12), finger: (6 - n.finger) as Finger };
+    }),
+  };
+}
+
+/** Right-hand songs in the C position that also get a left-hand version. */
+const MIRRORED = ['jingle-bells', 'saints'];
+for (const id of MIRRORED) SONGS.push(leftHandCopy(SONGS.find((s) => s.id === id)!));
 
 /** Finds a song or an exercise by id. */
 export function findSong(id: string): Song | undefined {
