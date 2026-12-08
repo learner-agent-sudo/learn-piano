@@ -2,9 +2,13 @@
 import type { Finger, SongNote } from './song';
 import { midiToNote, noteToMidi } from './theory';
 
+/** Widest reach of one hand position, in semitones: a sixth (C to A), comfortable for a beginner. */
+const MAX_SPAN = 9;
+
 /**
  * The hand position in effect at note `start`: finger -> MIDI key.
- * Reads ahead until a finger moves to a different key (the hand shifts there).
+ * Reads ahead until a finger moves to a different key, fingers cross, or a
+ * note is out of reach (more than a sixth): the hand shifts there.
  */
 export function handPositionAt(notes: SongNote[], start: number, hand: 'R' | 'L' = 'R'): Map<Finger, number> {
   const dir = hand === 'R' ? 1 : -1;
@@ -19,6 +23,8 @@ export function handPositionAt(notes: SongNote[], start: number, hand: 'R' | 'L'
       if (used.has(midi)) break; // same key, different finger: a new position
       // A finger crossing (e.g. 2 below the thumb in the right hand) also starts a new position.
       if ([...pos.entries()].some(([g, m]) => (n.finger! - g) * dir * (midi - m) <= 0)) break;
+      // A note further than a hand comfortably reaches means the hand has moved.
+      if (used.size && Math.max(midi, ...used) - Math.min(midi, ...used) > MAX_SPAN) break;
       pos.set(n.finger, midi);
       used.add(midi);
     } else if (had !== midi) break;

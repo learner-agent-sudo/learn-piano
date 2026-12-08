@@ -58,3 +58,10 @@ test('a finger crossing starts a new position', () => {
   const notes = parseNotes('C4:1:1 B3:1:2 A3:1:1');
   expect(handPositions(notes, 'R').map((x) => x.start)).toEqual([0, 1]);
 });
+
+test('a note out of reach (more than a sixth) starts a new position', () => {
+  // Thumb on E4, then finger 3 on D5 and 5 on F5: too wide for one hand.
+  const notes = parseNotes('E4:1:1 D5:1:3 F5:1:5 D5:1:3');
+  const secs = handPositions(notes, 'R');
+  expect(secs.map((s) => s.start)).toEqual([0, 1]);
+});
