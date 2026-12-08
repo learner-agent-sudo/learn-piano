@@ -6,6 +6,22 @@ import { midiToNote, noteToMidi } from './theory';
 const MAX_SPAN = 9;
 
 /**
+ * Widest comfortable gap in semitones between two fingers of one hand,
+ * roughly after the comfortable spans in piano-fingering research
+ * (Parncutt et al., 1997), with neighbouring fingers allowed a third.
+ */
+const REACH: Record<string, number> = {
+  '1-2': 8, '1-3': 10, '1-4': 12, '1-5': 13,
+  '2-3': 4, '2-4': 6, '2-5': 7,
+  '3-4': 4, '3-5': 5,
+  '4-5': 4,
+};
+function reach(a: Finger, b: Finger): number {
+  if (a === b) return 0;
+  return REACH[`${Math.min(a, b)}-${Math.max(a, b)}`];
+}
+
+/**
  * The hand position in effect at note `start`: finger -> MIDI key.
  * Reads ahead until a finger moves to a different key, fingers cross, or a
  * note is out of reach (more than a sixth): the hand shifts there.
@@ -14,10 +30,14 @@ export function handPositionAt(notes: SongNote[], start: number, hand: 'R' | 'L'
   const dir = hand === 'R' ? 1 : -1;
   const pos = new Map<Finger, number>();
   const used = new Set<number>();
+  let last: { midi: number; finger: Finger } | undefined;
   for (let i = start; i < notes.length; i++) {
     const n = notes[i];
     if (n.pitch === 'rest' || !n.finger) continue;
     const midi = noteToMidi(n.pitch);
+    // A leap wider than the fingers between them can span: the hand jumps.
+    if (last && Math.abs(midi - last.midi) > reach(last.finger, n.finger)) break;
+    last = { midi, finger: n.finger };
     const had = pos.get(n.finger);
     if (had === undefined) {
       if (used.has(midi)) break; // same key, different finger: a new position
@@ -73,4 +93,69 @@ export function describePosition(pos: Map<Finger, number>, hand: 'R' | 'L'): str
     return f === 1 ? `thumb (1) on ${label}` : `finger ${f} on ${label}`;
   });
   return `${hand === 'R' ? 'Right' : 'Left'} hand: ${parts.join(', ')}.`;
+}
+
+/** The four ways a hand leaves its place (see spec 0005). */
+export type MoveKind = 'thumb-under' | 'finger-over' | 'stretch' | 'back' | 'shift';
+
+export interface Move {
+  kind: MoveKind;
+  /** The finger that plays first after the move. */
+  finger: Finger;
+  /** Towards higher notes (to the right on the keyboard). */
+  right: boolean;
+  /** Short cue for the screen. */
+  label: string;
+  /** For a shift: how far the hand moves, in semitones (1 = a finger slides to the next key). */
+  semitones?: number;
+}
+
+/** Furthest a thumb or little finger reaches past its place: two white keys at most. */
+const STRETCH_MAX = 4;
+
+/**
+ * Name the move between two hand positions. `from` is the last note played
+ * before the move, `to` the first note after it; `before` and `after` are the
+ * two positions (finger -> key).
+ */
+export function classifyMove(
+  from: { midi: number; finger: Finger },
+  to: { midi: number; finger: Finger },
+  before: Map<Finger, number>,
+  after: Map<Finger, number>,
+  hand: 'R' | 'L' = 'R',
+): Move {
+  const dir = hand === 'R' ? 1 : -1;
+  const f = to.finger;
+  const right = to.midi > from.midi;
+  // Towards the little finger's side ("outwards" for the hand).
+  const outward = (to.midi - from.midi) * dir > 0;
+  // Passing under or over only reaches the next key (a step); further is a hand move.
+  const step = Math.abs(to.midi - from.midi) <= 2;
+  if (f === 1 && from.finger !== 1 && outward && step) return { kind: 'thumb-under', finger: f, right, label: '👍 Thumb under' };
+  if (from.finger === 1 && f !== 1 && !outward && to.midi !== from.midi && step) {
+    return { kind: 'finger-over', finger: f, right, label: `🤞 Finger ${f} over the thumb` };
+  }
+  // Fingers in both positions that stay on their keys.
+  const common = [...after.keys()].filter((g) => before.has(g));
+  const moved = common.filter((g) => before.get(g) !== after.get(g));
+  const others = moved.filter((g) => g !== f);
+  if (others.length === 0 && (f === 1 || f === 5) && common.some((g) => g !== f)) {
+    const was = before.get(f);
+    const keys = [...before.entries()].filter(([g]) => g !== f).map(([, m]) => m);
+    const lo = Math.min(...keys), hi = Math.max(...keys);
+    // Little finger reaches away from the thumb; thumb reaches away from the little finger.
+    // How far past the other fingers the key is (towards this finger's side).
+    const past = (m: number) => ((f === 5) === (dir === 1) ? m - hi : lo - m);
+    if (was === undefined) {
+      if (past(to.midi) > 0 && past(to.midi) <= STRETCH_MAX + 2) return { kind: 'stretch', finger: f, right, label: `↔️ Stretch finger ${f}` };
+    } else if (Math.abs(to.midi - was) <= STRETCH_MAX) {
+      return past(to.midi) > past(was)
+        ? { kind: 'stretch', finger: f, right, label: `↔️ Stretch finger ${f}` }
+        : { kind: 'back', finger: f, right, label: `↩️ Finger ${f} back in place` };
+    }
+  }
+  const delta = moved.length ? after.get(moved[0])! - before.get(moved[0])! : to.midi - from.midi;
+  const shiftRight = delta === 0 ? right : delta > 0;
+  return { kind: 'shift', finger: f, right: shiftRight, semitones: Math.abs(delta), label: shiftRight ? '➡️ Move your hand right' : '⬅️ Move your hand left' };
 }

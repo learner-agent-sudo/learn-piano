@@ -65,3 +65,41 @@ test('a note out of reach (more than a sixth) starts a new position', () => {
   const secs = handPositions(notes, 'R');
   expect(secs.map((s) => s.start)).toEqual([0, 1]);
 });
+
+import { classifyMove } from '../src/music/handPosition';
+import type { Finger } from '../src/music/song';
+const at = (pairs: [Finger, string][]) => new Map(pairs.map(([f, n]) => [f, noteToMidi(n)] as [Finger, number]));
+const nt = (n: string, finger: Finger) => ({ midi: noteToMidi(n), finger });
+const cPos = at([[1, 'C4'], [2, 'D4'], [3, 'E4'], [4, 'F4'], [5, 'G4']]);
+
+test('thumb under: right hand going up, left hand going down', () => {
+  const after = at([[1, 'F4'], [2, 'G4'], [3, 'A4']]);
+  expect(classifyMove(nt('E4', 3), nt('F4', 1), cPos, after, 'R').kind).toBe('thumb-under');
+  const lhBefore = at([[1, 'G3'], [2, 'F3'], [3, 'E3']]);
+  expect(classifyMove(nt('E3', 3), nt('D3', 1), lhBefore, at([[1, 'D3'], [2, 'C3']]), 'L').kind).toBe('thumb-under');
+});
+
+test('finger over: right hand going down, left hand going up', () => {
+  const before = at([[1, 'F4'], [2, 'G4']]);
+  const m = classifyMove(nt('F4', 1), nt('E4', 3), before, cPos, 'R');
+  expect(m.kind).toBe('finger-over');
+  expect(m.label).toContain('Finger 3');
+  const lh = classifyMove(nt('G3', 1), nt('A3', 3), at([[1, 'G3'], [2, 'F3']]), at([[3, 'A3'], [2, 'B3'], [1, 'C4']]), 'L');
+  expect(lh.kind).toBe('finger-over');
+});
+
+test('stretch out and back: the little finger reaches one key past its place', () => {
+  const stretched = at([[1, 'C4'], [3, 'E4'], [5, 'A4']]);
+  expect(classifyMove(nt('E4', 3), nt('A4', 5), cPos, stretched, 'R').kind).toBe('stretch');
+  expect(classifyMove(nt('A4', 5), nt('G4', 5), stretched, cPos, 'R').kind).toBe('back');
+});
+
+test('shift: the whole hand moves to a new place', () => {
+  const gPos = at([[1, 'G4'], [2, 'A4'], [3, 'B4'], [4, 'C5'], [5, 'D5']]);
+  // The thumb plays first, but three keys away: the hand moves, it does not pass under.
+  expect(classifyMove(nt('E4', 3), nt('G4', 1), cPos, gPos, 'R')).toMatchObject({ kind: 'shift', right: true });
+  const right = classifyMove(nt('G4', 5), nt('A4', 2), cPos, gPos, 'R');
+  expect(right).toMatchObject({ kind: 'shift', right: true });
+  const left = classifyMove(nt('A4', 2), nt('E4', 3), gPos, cPos, 'R');
+  expect(left).toMatchObject({ kind: 'shift', right: false });
+});

@@ -8,7 +8,7 @@ import { playMidi, playSong, startMetronome } from '../../audio/synth';
 import { exerciseComments, exerciseStats } from '../../practice/exerciseStats';
 import { Keyboard } from '../keyboard';
 import { ScoreView } from '../score';
-import { handPositions, sectionAt } from '../../music/handPosition';
+import { classifyMove, handPositions, sectionAt, type PositionSection } from '../../music/handPosition';
 import { keyboardRange } from '../keyboard';
 
 export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]): Promise<() => void> {
@@ -73,19 +73,29 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   // Index into song.notes (which includes rests) for each playable note.
   const songIndex = song.notes.flatMap((n, i) => (n.pitch === 'rest' ? [] : [i]));
   const sections = handPositions(song.notes, song.hand);
-  let lastSection: unknown = null;
+  let lastSection: PositionSection | undefined | null = null;
+  // What to call the move into a new hand position (spec 0005).
+  const moveCue = (prev: PositionSection, now: PositionSection): string => {
+    const toNote = song.notes[songIndex[session.position]];
+    const fromNote = song.notes[songIndex[session.position - 1]];
+    if (!toNote?.finger || !fromNote?.finger) return '↔️ Move!';
+    const m = classifyMove({ midi: noteToMidi(fromNote.pitch), finger: fromNote.finger }, { midi: noteToMidi(toNote.pitch), finger: toNote.finger }, prev.pos, now.pos, song.hand);
+    // A finger sliding to the very next key is not worth a cue; the hand picture shows it.
+    return m.kind === 'shift' && (m.semitones ?? 2) <= 1 ? '' : m.label;
+  };
   const showNext = () => {
     const n = session.expected;
     const section = n ? sectionAt(sections, songIndex[session.position]) : undefined;
     const pos = section?.pos ?? new Map();
     if (section !== lastSection) {
+      const prev = lastSection;
       lastSection = section;
       kb.setPosition(pos, song.hand);
-      // One short cue; the drawn hand shows the rest.
-      cue.textContent = !n ? '' : session.position === 0 ? '✋ Place your hand' : '↔️ Move!';
+      // One short cue naming the move; the drawn hand shows where.
+      cue.textContent = !n ? '' : session.position === 0 || !prev || !section ? '✋ Place your hand' : moveCue(prev, section);
       cue.classList.remove('show');
       void cue.offsetWidth; // restart the animation
-      if (n) cue.classList.add('show');
+      if (n && cue.textContent) cue.classList.add('show');
     }
     score.setState(session.position, n ? 'current' : null);
     kb.setTarget(n ? noteToMidi(n.pitch) : null, n?.finger);
