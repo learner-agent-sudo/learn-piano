@@ -1,6 +1,7 @@
 // Microphone check for Settings: shows what the browser really receives, and
 // builds a short report the player can copy and send when something is wrong.
 import { freqToNearestMidi, midiToNote } from '../music/theory';
+import { AutoGain } from '../audio/autoGain';
 import { detectPitch, rms } from '../audio/yin';
 import { h } from './dom';
 
@@ -88,15 +89,19 @@ export function micTestPanel(): { el: HTMLElement; stop: () => void } {
 
     const buf = new Float32Array(analyser.fftSize);
     const notes: string[] = [];
-    let max = 0, ticks = 0;
+    let max = 0, maxBoosted = 0, ticks = 0;
+    const autoGain = new AutoGain(50); // 5 s of 100 ms ticks
     const base = lines.length;
     status.textContent = 'Listening… play or sing a note.';
     timer = window.setInterval(() => {
       if (!running) return;
       ticks++;
       analyser.getFloatTimeDomainData(buf);
-      const level = rms(buf);
-      max = Math.max(max, level);
+      const raw = rms(buf);
+      max = Math.max(max, raw);
+      // Same boost as when practising.
+      const level = raw * autoGain.push(raw);
+      maxBoosted = Math.max(maxBoosted, level);
       fill.style.width = `${Math.min(100, level * 400)}%`;
       if (level > 0.005) {
         const p = detectPitch(buf, { sampleRate: ctx.sampleRate, minFreq: 60, maxFreq: 2100 });
@@ -109,6 +114,7 @@ export function micTestPanel(): { el: HTMLElement; stop: () => void } {
       lines.length = base;
       lines.push(`After ${(ticks / 10).toFixed(1)} s: AudioContext ${ctx.state}, mic state=${track?.readyState} muted=${track?.muted}`);
       lines.push(`Loudest (analyser): ${max.toFixed(4)}   Loudest (script): ${spMax.toFixed(4)}, ${spCalls} blocks`);
+      lines.push(`Background noise: ${autoGain.floor().toFixed(5)}   boost: ×${autoGain.gain().toFixed(1)}   loudest boosted: ${maxBoosted.toFixed(4)}`);
       lines.push(`Notes heard: ${notes.slice(-12).join(' ') || 'none'}`);
       show();
       if (ticks === 50 && max < 0.0005) {

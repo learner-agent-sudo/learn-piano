@@ -1,5 +1,6 @@
 // Note input sources: microphone (pitch detection) and Web MIDI.
 import { freqToNearestMidi } from '../music/theory';
+import { AutoGain } from './autoGain';
 import { NoteTracker } from './noteTracker';
 import { detectPitch, rms } from './yin';
 
@@ -27,6 +28,7 @@ export class MicInput implements NoteInput {
   private stream?: MediaStream;
   private timer?: number;
   private tracker = new NoteTracker();
+  private autoGain = new AutoGain();
 
   constructor(private onNote: NoteListener, private onLevel?: LevelListener) {}
 
@@ -63,7 +65,9 @@ export class MicInput implements NoteInput {
     const sampleRate = ctx.sampleRate;
     const tick = () => {
       analyser.getFloatTimeDomainData(buf);
-      const level = rms(buf);
+      // Boost quiet microphones (iPad) so their notes pass the loudness checks.
+      const raw = rms(buf);
+      const level = raw * this.autoGain.push(raw);
       let midi: number | null = null;
       if (level > 0.005) {
         const p = detectPitch(buf, { sampleRate, minFreq: 60, maxFreq: 2100 });
@@ -81,6 +85,7 @@ export class MicInput implements NoteInput {
     this.stream?.getTracks().forEach((t) => t.stop());
     void this.ctx?.close();
     this.tracker.reset();
+    this.autoGain.reset();
   }
 }
 
