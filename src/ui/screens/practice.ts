@@ -25,6 +25,8 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
 
   const heard = h('span', { class: 'heard' }, '–');
   const meterFill = h('div');
+  // Loudness meter, shown only while listening.
+  const meter = h('div', { class: 'meter off', title: 'Loudness' }, meterFill);
   const next = h('span');
   const message = h('span', { class: 'muted' });
   const listenBtn = h('button', { class: 'btn primary' }, '🎤 Start listening');
@@ -32,6 +34,8 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   const scoreHost = h('div', { class: 'score' });
   const cue = h('div', { class: 'cue', 'aria-live': 'polite' });
   const resultBox = h('div', { class: 'result' });
+  const progressFill = h('div');
+  const progressText = h('span', { class: 'muted small' });
   const [lo, hi] = keyboardRange(song.notes.filter((n) => n.pitch !== 'rest').map((n) => noteToMidi(n.pitch)), window.innerWidth < 600);
   const kb = new Keyboard(lo, hi, { hands: true });
   const isExercise = song.kind === 'exercise';
@@ -53,16 +57,21 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   });
 
   root.append(
-    h('h1', {}, song.title),
-    h('p', { class: 'muted' }, song.composer, song.tip ? ` · 💡 ${song.tip}` : ''),
-    h('div', { class: 'row toolbar' },
+    h('div', { class: 'practice-head' },
+      h('div', {}, h('h1', {}, song.title),
+        h('p', { class: 'muted small' }, song.composer, song.tip ? ` · 💡 ${song.tip}` : '')),
+      h('div', { class: 'row toolbar' },
       listenBtn,
       hearBtn,
-      h('button', { class: 'btn', onclick: () => restart() }, '↺ Restart')),
+      h('button', { class: 'btn', onclick: () => restart() }, '↺ Restart'))),
     isExercise ? h('div', { class: 'row' }, clickBtn, h('span', {}, 'Speed: '), tempoInput, tempoLabel,
       h('span', { class: 'muted' }, settings.input === 'mic' ? 'Tip: MIDI gives the most accurate touch readings.' : '')) : '',
     h('div', { class: 'status' },
-      h('span', { class: 'pill' }, '▶ ', next), h('span', { class: 'pill' }, '👂 ', heard), h('div', { class: 'meter', title: 'Loudness' }, meterFill), message),
+      h('span', { class: 'pill', title: 'Next note · finger' }, 'Next ', next),
+      h('span', { class: 'pill', title: 'What the app heard' }, '👂 ', heard),
+      meter,
+      h('div', { class: 'progress' }, h('div', { class: 'progress-bar' }, progressFill), progressText)),
+    h('div', { class: 'message', 'aria-live': 'polite' }, message),
     scoreHost,
     h('div', { class: 'kb-wrap' }, kb.el, cue),
     settings.input === 'mic' ? h('p', { class: 'muted small' }, '🎤 Play one note at a time, in a quiet room.') : '',
@@ -104,6 +113,9 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
     }
     score.setState(session.position, n ? 'current' : null);
     kb.setTarget(n ? noteToMidi(n.pitch) : null, n?.finger);
+    const total = session.notes.length;
+    progressFill.style.width = `${(100 * session.position) / total}%`;
+    progressText.textContent = n ? `Note ${session.position + 1} of ${total}` : 'Done!';
     next.textContent = n ? `${n.pitch.replace(/\d/, '')}${n.finger ? ` · ${n.finger}` : ''}` : '✓';
   };
 
@@ -169,9 +181,13 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
     if (input) message.textContent = 'Play the first note to go again.';
     const r = session.result();
     const comments = isExercise ? [...r.comments.slice(0, 2), ...exerciseComments(exerciseStats(session.hits), tempo, source)] : r.comments;
+    const before = ctx.data().songs[song.id]?.bestAccuracy;
     const best = ctx.store.recordSong(ctx.profile.id, song.id, r.accuracy);
-    clear(resultBox).append(h('div', { class: 'card' },
-      h('div', { class: 'score-big' }, `${Math.round(r.accuracy * 100)}%`),
+    const stars = r.accuracy >= 0.95 ? 3 : r.accuracy >= 0.8 ? 2 : 1;
+    clear(resultBox).append(h('div', { class: 'card result-card' },
+      h('div', { class: 'stars-big', 'aria-label': `${stars} of 3 stars` }, '★'.repeat(stars) + '☆'.repeat(3 - stars)),
+      h('div', { class: 'score-big' }, `${Math.round(r.accuracy * 100)}%`,
+        before !== undefined && r.accuracy > before ? h('span', { class: 'badge ok new-best' }, '🎉 New best!') : ''),
       h('div', { class: 'muted' }, `${r.firstTry} of ${r.total} notes right first time · best ${Math.round(best.bestAccuracy * 100)}% · played ${best.plays}×`),
       h('ul', {}, ...comments.map((c) => h('li', {}, c))),
       h('div', { class: 'row' },
@@ -202,6 +218,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
         }, 5000);
       }
       listenBtn.textContent = '■ Stop listening';
+      meter.classList.remove('off');
     } catch (e) {
       message.textContent = `Could not start: ${(e as Error).message}. Allow microphone access in your browser settings.`;
       input = undefined;
@@ -212,6 +229,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
     input = undefined;
     listenBtn.textContent = '🎤 Start listening';
     meterFill.style.width = '0';
+    meter.classList.add('off');
   };
   listenBtn.addEventListener('click', () => (input ? stopListening() : void startListening()));
 
