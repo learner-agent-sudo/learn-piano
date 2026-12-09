@@ -10,6 +10,7 @@ import { Keyboard } from '../keyboard';
 import { ScoreView } from '../score';
 import { classifyMove, handPositions, sectionAt, type PositionSection } from '../../music/handPosition';
 import { keyboardRange } from '../keyboard';
+import { DEMO_TAIL_MS, RestartWatcher } from '../../practice/retry';
 
 export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]): Promise<() => void> {
   const song = findSong(id);
@@ -27,6 +28,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   const next = h('span');
   const message = h('span', { class: 'muted' });
   const listenBtn = h('button', { class: 'btn primary' }, '🎤 Start listening');
+  const hearBtn = h('button', { class: 'btn', onclick: () => hear() }, '🔊 Hear it');
   const scoreHost = h('div', { class: 'score' });
   const cue = h('div', { class: 'cue', 'aria-live': 'polite' });
   const resultBox = h('div', { class: 'result' });
@@ -55,7 +57,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
     h('p', { class: 'muted' }, song.composer, song.tip ? ` · 💡 ${song.tip}` : ''),
     h('div', { class: 'row toolbar' },
       listenBtn,
-      h('button', { class: 'btn', onclick: () => hear() }, '🔊 Hear it'),
+      hearBtn,
       h('button', { class: 'btn', onclick: () => restart() }, '↺ Restart')),
     isExercise ? h('div', { class: 'row' }, clickBtn, h('span', {}, 'Speed: '), tempoInput, tempoLabel,
       h('span', { class: 'muted' }, settings.input === 'mic' ? 'Tip: MIDI gives the most accurate touch readings.' : '')) : '',
@@ -83,6 +85,12 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
     // A finger sliding to the very next key is not worth a cue; the hand picture shows it.
     return m.kind === 'shift' && (m.semitones ?? 2) <= 1 ? '' : m.label;
   };
+  const say = (text: string) => {
+    cue.textContent = text;
+    cue.classList.remove('show');
+    void cue.offsetWidth; // restart the animation
+    if (text) cue.classList.add('show');
+  };
   const showNext = () => {
     const n = session.expected;
     const section = n ? sectionAt(sections, songIndex[session.position]) : undefined;
@@ -92,31 +100,64 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
       lastSection = section;
       kb.setPosition(pos, song.hand);
       // One short cue naming the move; the drawn hand shows where.
-      cue.textContent = !n ? '' : session.position === 0 || !prev || !section ? '✋ Place your hand' : moveCue(prev, section);
-      cue.classList.remove('show');
-      void cue.offsetWidth; // restart the animation
-      if (n && cue.textContent) cue.classList.add('show');
+      say(!n ? '' : session.position === 0 || !prev || !section ? '✋ Place your hand' : moveCue(prev, section));
     }
     score.setState(session.position, n ? 'current' : null);
     kb.setTarget(n ? noteToMidi(n.pitch) : null, n?.finger);
     next.textContent = n ? `${n.pitch.replace(/\d/, '')}${n.finger ? ` · ${n.finger}` : ''}` : '✓';
   };
 
-  const onNote = (midi: number, velocity?: number) => {
+  // Spec 0006: the song's opening, to notice the player starting again.
+  const playable = session.notes.map((n) => noteToMidi(n.pitch));
+  let watcher = new RestartWatcher(playable[0], playable[1]);
+  /** Mic input is ignored until then (the app's own sound is still ringing). */
+  let ignoreUntil = 0;
+
+  // `direct` input (MIDI, on-screen keys) cannot be the app's own sound.
+  const onNote = (midi: number, velocity?: number, direct = input?.kind === 'midi') => {
+    if (stopPlayback) {
+      // During the demo the mic hears the demo; a real key press means "my turn".
+      if (!direct) return;
+      endDemo(false);
+    }
+    if (!direct && Date.now() < ignoreUntil) return;
     heard.textContent = midiToNote(midi);
+    if (session.finished) {
+      // Finished: playing the first note again starts a new try.
+      if (midi !== playable[0]) return;
+      restart();
+      say('🔁 New try!');
+    }
     const pos = session.position;
+    // A microphone often hears a piano note an octave off (strong overtones,
+    // weak low notes). Give the player the benefit of the doubt; MIDI stays strict.
+    const want = session.expected ? noteToMidi(session.expected.pitch) : midi;
+    if (!direct && Math.abs(midi - want) === 12) midi = want;
     const outcome = session.input(midi, Date.now(), velocity);
     if (outcome === 'ignored') return;
     const ok = outcome === 'correct' || outcome === 'done';
     kb.flash(midi, ok);
     if (ok) {
+      watcher.correct();
       score.setState(pos, 'done');
       message.textContent = '';
+    } else if (watcher.wrong(midi, pos)) {
+      // Lost, and played the opening again: start over and count those two notes.
+      restart();
+      session.input(playable[0], Date.now() - 1000);
+      session.input(midi);
+      score.setState(0, 'done');
+      score.setState(1, 'done');
+      message.textContent = 'Starting again from the top 👍';
+      kb.flash(midi, true);
+      showNext();
+      return;
     } else {
       score.setState(pos, 'wrong');
-      const want = session.expected!.pitch;
-      const diff = midi - noteToMidi(want);
-      message.textContent = Math.abs(diff) === 12 ? 'Right letter, wrong octave' : diff > 0 ? 'Too high' : 'Too low';
+      // Say what was heard, so a mis-hearing is easy to spot.
+      const diff = midi - want;
+      message.textContent = `Heard ${midiToNote(midi)}, wanted ${midiToNote(want)}: ` +
+        (Math.abs(diff) === 12 ? 'right letter, wrong octave' : diff > 0 ? 'too high' : 'too low');
     }
     showNext();
     if (outcome === 'done') finish();
@@ -124,8 +165,8 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
 
   const finish = () => {
     const source = input?.kind ?? settings.input;
-    stopListening();
     toggleClick(false);
+    if (input) message.textContent = 'Play the first note to go again.';
     const r = session.result();
     const comments = isExercise ? [...r.comments.slice(0, 2), ...exerciseComments(exerciseStats(session.hits), tempo, source)] : r.comments;
     const best = ctx.store.recordSong(ctx.profile.id, song.id, r.accuracy);
@@ -160,7 +201,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
           }
         }, 5000);
       }
-      listenBtn.textContent = '■ Stop';
+      listenBtn.textContent = '■ Stop listening';
     } catch (e) {
       message.textContent = `Could not start: ${(e as Error).message}. Allow microphone access in your browser settings.`;
       input = undefined;
@@ -174,22 +215,40 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   };
   listenBtn.addEventListener('click', () => (input ? stopListening() : void startListening()));
 
+  // Spec 0006: "Hear it" means "show me, then I try again".
   const hear = () => {
-    stopPlayback?.();
-    // Don't let the mic grade the app's own playback.
-    const wasListening = !!input;
-    stopListening();
+    if (stopPlayback) return endDemo();
+    restart();
+    // Start listening now, inside the tap (iPad needs that), but ignore what
+    // it hears until the demo is over.
+    if (!input) void startListening();
+    hearBtn.textContent = '⏹ Stop playing';
+    hearBtn.classList.add('primary');
+    let demoSection: PositionSection | undefined | null = null;
     stopPlayback = playSong(song, (i) => {
-      for (let k = 0; k < score.noteCount; k++) score.setState(k, k === i ? 'current' : null);
-      if (i === -1) {
-        restart();
-        if (wasListening) void startListening();
-      }
-    });
+      if (i === -1) return endDemo();
+      const section = sectionAt(sections, songIndex[i]);
+      if (section !== demoSection) kb.setPosition(section?.pos ?? new Map(), song.hand);
+      demoSection = section;
+      const n = session.notes[i];
+      kb.setTarget(playable[i], n.finger);
+      for (let k = 0; k < score.noteCount; k++) score.setState(k, k === i ? 'current' : k < i ? 'done' : null);
+      next.textContent = `${n.pitch.replace(/\d/, '')}${n.finger ? ` · ${n.finger}` : ''}`;
+    }, tempo / song.tempo);
+  };
+  const endDemo = (announce = true) => {
+    stopPlayback?.();
+    stopPlayback = undefined;
+    hearBtn.textContent = '🔊 Hear it';
+    hearBtn.classList.remove('primary');
+    ignoreUntil = Date.now() + DEMO_TAIL_MS;
+    restart();
+    if (announce) say('🎹 Your turn!');
   };
 
   const restart = () => {
     session = new PracticeSession(song);
+    watcher = new RestartWatcher(playable[0], playable[1]);
     lastSection = null;
     for (let k = 0; k < score.noteCount; k++) score.setState(k, null);
     clear(resultBox);
@@ -200,7 +259,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   // Tapping the on-screen keys plays the note and counts as input (handy without a piano).
   kb.onPress((m) => {
     playMidi(m, 0.4);
-    onNote(m);
+    onNote(m, undefined, true);
   });
 
   showNext();
