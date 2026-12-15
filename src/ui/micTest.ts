@@ -4,6 +4,7 @@ import { freqToNearestMidi, midiToNote } from '../music/theory';
 import { AutoGain } from '../audio/autoGain';
 import { detectPitch, rms } from '../audio/yin';
 import { h } from './dom';
+import { icon } from './icons';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -14,9 +15,9 @@ export function micTestPanel(): { el: HTMLElement; stop: () => void } {
   const heard = h('div', { class: 'big' }, '');
   const report = h('textarea', { class: 'report', rows: 9, readonly: true }) as HTMLTextAreaElement;
   report.style.display = 'none';
-  const copyBtn = h('button', { class: 'btn', onclick: () => void copy() }, '📋 Copy report');
+  const copyBtn = h('button', { class: 'btn', onclick: () => void copy() }, icon('copy', 18), 'Copy report');
   copyBtn.style.display = 'none';
-  const startBtn = h('button', { class: 'btn primary', onclick: () => (running ? stop() : void start()) }, '🎤 Test microphone');
+  const startBtn = h('button', { class: 'btn primary', onclick: () => (running ? stop() : void start()) }, icon('mic', 18), 'Test microphone');
 
   let running = false;
   let ac: AudioContext | undefined;
@@ -29,11 +30,11 @@ export function micTestPanel(): { el: HTMLElement; stop: () => void } {
     stream?.getTracks().forEach((t) => t.stop());
     void ac?.close().catch(() => undefined);
     ac = undefined; stream = undefined;
-    startBtn.textContent = '🎤 Test microphone';
+    startBtn.replaceChildren(icon('mic', 18), 'Test microphone');
   };
 
   const copy = async () => {
-    try { await navigator.clipboard.writeText(report.value); copyBtn.textContent = '✓ Copied'; } catch {
+    try { await navigator.clipboard.writeText(report.value); copyBtn.replaceChildren(icon('check', 18), 'Copied'); } catch {
       report.select(); copyBtn.textContent = 'Select all and copy';
     }
   };
@@ -42,8 +43,8 @@ export function micTestPanel(): { el: HTMLElement; stop: () => void } {
     // Same order as practice: the AudioContext is made right in the tap.
     const lines: string[] = [`App version: ${__APP_VERSION__}`, `Browser: ${navigator.userAgent}`];
     const show = () => { report.value = lines.join('\n'); };
-    report.style.display = ''; copyBtn.style.display = ''; copyBtn.textContent = '📋 Copy report';
-    running = true; startBtn.textContent = '■ Stop test';
+    report.style.display = ''; copyBtn.style.display = ''; copyBtn.replaceChildren(icon('copy', 18), 'Copy report');
+    running = true; startBtn.replaceChildren(icon('stop', 18), 'Stop test');
     try {
       ac = new AudioContext();
     } catch (e) {
@@ -107,7 +108,7 @@ export function micTestPanel(): { el: HTMLElement; stop: () => void } {
         const p = detectPitch(buf, { sampleRate: ctx.sampleRate, minFreq: 60, maxFreq: 2100 });
         if (p && p.clarity > 0.8) {
           const n = midiToNote(freqToNearestMidi(p.freq).midi);
-          heard.textContent = `👂 ${n}`;
+          heard.textContent = `Heard: ${n}`;
           if (notes[notes.length - 1] !== n) notes.push(n);
         }
       }

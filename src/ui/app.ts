@@ -38,7 +38,9 @@ export function startApp(root: HTMLElement, routes: Route[], profileScreen: Scre
     clear(root);
 
     if (!route || (route.needsProfile !== false && !profile)) {
-      cleanup = await profileScreen(root, undefined as unknown as Ctx, []);
+      const main = h('main');
+      root.append(main);
+      cleanup = await profileScreen(main, undefined as unknown as Ctx, []);
       return;
     }
     const ctx: Ctx = {
