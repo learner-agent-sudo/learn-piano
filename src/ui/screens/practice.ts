@@ -11,6 +11,12 @@ import { ScoreView } from '../score';
 import { classifyMove, handPositions, sectionAt, type PositionSection } from '../../music/handPosition';
 import { keyboardRange } from '../keyboard';
 import { DEMO_TAIL_MS, RestartWatcher } from '../../practice/retry';
+import { icon, type IconName } from '../icons';
+
+/** Set a button's icon and words (spec 0007). */
+function label(btn: HTMLElement, name: IconName, text: string): void {
+  btn.replaceChildren(icon(name, 18), text);
+}
 
 export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]): Promise<() => void> {
   const song = findSong(id);
@@ -29,8 +35,8 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   const meter = h('div', { class: 'meter off', title: 'Loudness' }, meterFill);
   const next = h('span');
   const message = h('span', { class: 'muted' });
-  const listenBtn = h('button', { class: 'btn primary' }, '🎤 Start listening');
-  const hearBtn = h('button', { class: 'btn', onclick: () => hear() }, '🔊 Hear it');
+  const listenBtn = h('button', { class: 'btn primary' }, icon('mic', 18), 'Start listening');
+  const hearBtn = h('button', { class: 'btn', onclick: () => hear() }, icon('speaker', 18), 'Hear it');
   const scoreHost = h('div', { class: 'score' });
   const cue = h('div', { class: 'cue', 'aria-live': 'polite' });
   const resultBox = h('div', { class: 'result' });
@@ -42,7 +48,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   let tempo = song.tempo;
   let stopClick: (() => void) | undefined;
   const tempoLabel = h('span', {}, `${tempo} bpm`);
-  const clickBtn = h('button', { class: 'btn' }, '🥁 Metronome');
+  const clickBtn = h('button', { class: 'btn' }, icon('metronome', 18), 'Metronome');
   const toggleClick = (on = !stopClick) => {
     stopClick?.();
     stopClick = on ? startMetronome(tempo, song.beatsPerBar) : undefined;
@@ -59,22 +65,22 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   root.append(
     h('div', { class: 'practice-head' },
       h('div', {}, h('h1', {}, song.title),
-        h('p', { class: 'muted small' }, song.composer, song.tip ? ` · 💡 ${song.tip}` : '')),
+        h('p', { class: 'muted small' }, song.composer, song.tip ? ` · Tip: ${song.tip}` : '')),
       h('div', { class: 'row toolbar' },
       listenBtn,
       hearBtn,
-      h('button', { class: 'btn', onclick: () => restart() }, '↺ Restart'))),
+      h('button', { class: 'btn', onclick: () => restart() }, icon('restart', 18), 'Restart'))),
     isExercise ? h('div', { class: 'row' }, clickBtn, h('span', {}, 'Speed: '), tempoInput, tempoLabel,
       h('span', { class: 'muted' }, settings.input === 'mic' ? 'Tip: MIDI gives the most accurate touch readings.' : '')) : '',
     h('div', { class: 'status' },
-      h('span', { class: 'pill', title: 'Next note · finger' }, 'Next ', next),
-      h('span', { class: 'pill', title: 'What the app heard' }, '👂 ', heard),
+      h('span', { class: 'pill stat next-stat', title: 'Next note · finger' }, h('span', { class: 'stat-label' }, 'Next'), next),
+      h('span', { class: 'pill stat', title: 'What the app heard' }, h('span', { class: 'stat-label' }, 'Heard'), heard),
       meter,
       h('div', { class: 'progress' }, h('div', { class: 'progress-bar' }, progressFill), progressText)),
     h('div', { class: 'message', 'aria-live': 'polite' }, message),
     scoreHost,
     h('div', { class: 'kb-wrap' }, kb.el, cue),
-    settings.input === 'mic' ? h('p', { class: 'muted small' }, '🎤 Play one note at a time, in a quiet room.') : '',
+    settings.input === 'mic' ? h('p', { class: 'muted small' }, 'Play one note at a time, in a quiet room.') : '',
     resultBox,
   );
 
@@ -160,7 +166,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
       session.input(midi);
       score.setState(0, 'done');
       score.setState(1, 'done');
-      message.textContent = 'Starting again from the top 👍';
+      message.textContent = 'Starting again from the top.';
       kb.flash(midi, true);
       showNext();
       return;
@@ -206,7 +212,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
       }, (names) => {
         message.textContent = names.length ? `MIDI: ${names.join(', ')}` : 'No MIDI device found. Connect your piano.';
       });
-      message.textContent = input.kind === 'mic' ? 'Listening… play the blue note.' : message.textContent;
+      message.textContent = input.kind === 'mic' ? 'Listening… play the highlighted note.' : message.textContent;
       if (input.kind === 'mic') {
         // A working microphone always picks up a little room noise.
         const started = input;
@@ -217,7 +223,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
           }
         }, 5000);
       }
-      listenBtn.textContent = '■ Stop listening';
+      label(listenBtn, 'stop', 'Stop listening');
       meter.classList.remove('off');
     } catch (e) {
       message.textContent = `Could not start: ${(e as Error).message}. Allow microphone access in your browser settings.`;
@@ -227,7 +233,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   const stopListening = () => {
     input?.stop();
     input = undefined;
-    listenBtn.textContent = '🎤 Start listening';
+    label(listenBtn, 'mic', 'Start listening');
     meterFill.style.width = '0';
     meter.classList.add('off');
   };
@@ -240,7 +246,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
     // Start listening now, inside the tap (iPad needs that), but ignore what
     // it hears until the demo is over.
     if (!input) void startListening();
-    hearBtn.textContent = '⏹ Stop playing';
+    label(hearBtn, 'stop', 'Stop playing');
     hearBtn.classList.add('primary');
     let demoSection: PositionSection | undefined | null = null;
     stopPlayback = playSong(song, (i) => {
@@ -257,7 +263,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   const endDemo = (announce = true) => {
     stopPlayback?.();
     stopPlayback = undefined;
-    hearBtn.textContent = '🔊 Hear it';
+    label(hearBtn, 'speaker', 'Hear it');
     hearBtn.classList.remove('primary');
     ignoreUntil = Date.now() + DEMO_TAIL_MS;
     restart();

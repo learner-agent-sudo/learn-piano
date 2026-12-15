@@ -35,6 +35,11 @@ p { line-height: 1.55; }
 @media (max-width: 760px) {
   .brand span, .nav a span { display: none; }
   .nav a { padding: 0 11px; }
+}
+@media (max-width: 480px) {
+  .topbar-inner { padding: 6px 8px; gap: 2px; }
+  .brand { display: none; }
+  .nav a { padding: 0; width: 44px; justify-content: center; }
   .profile-chip { padding-right: 5px; font-size: 0; gap: 0; }
 }
 .icon { flex: 0 0 auto; }
@@ -281,3 +286,15 @@ a.song-card { display: flex; flex-direction: column; gap: 10px; overflow: hidden
 .song-foot { margin-top: auto; justify-content: space-between; flex-wrap: nowrap; }
 .song-foot .composer { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
 .stars { color: #b45309; }
+
+/* Spec 0007: Practice */
+.practice-head h1 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); }
+.stat { display: inline-flex; align-items: baseline; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); box-shadow: none; border-radius: 12px; }
+.stat-label { font-size: .8rem; font-weight: 600; color: var(--muted); }
+.next-stat { color: var(--accent); font-weight: 800; font-size: 1.15rem; }
+.message:has(> span:empty) { display: none; }
+.message:has(> span:not(:empty)) { margin: 6px 0; padding: 10px 14px; border-radius: 12px; background: #fff7f1; color: #7c2d12; font-weight: 600; }
+.score, .kb-wrap { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.kb-wrap { padding: 10px; margin-top: 10px; }
+.kb-wrap .keyboard { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .hand .tip-badge.active { animation: none; } }
