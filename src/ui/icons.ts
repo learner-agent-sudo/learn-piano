@@ -25,6 +25,18 @@ const PATHS = {
   sprout: '<path d="M12 21v-8"/><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>',
   leaf: '<path d="M5 21c0-9 5-15 15-16-1 10-7 15-15 16z"/><path d="M5 21l8-8"/>',
   tree: '<path d="M12 22v-6"/><path d="M12 16H6l3-4H7l5-8 5 8h-2l3 4z"/>',
+  stretch: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',
+  under: '<path d="M5 8h10a4 4 0 0 1 0 8H9"/><path d="M12 13l-3 3 3 3"/>',
+  over: '<path d="M19 16H9a4 4 0 0 1 0-8h6"/><path d="M12 5l3 3-3 3"/>',
+  bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  chair: '<path d="M7 3v9h10"/><path d="M7 12v9M17 12v9M7 16h10"/>',
+  warning: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  arrowLeft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
 } as const;
 
 export type IconName = keyof typeof PATHS;

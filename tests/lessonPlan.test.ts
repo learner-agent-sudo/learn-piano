@@ -18,3 +18,12 @@ test('every lesson has a link, an icon and a stage', () => {
   expect(LESSONS.map((l) => l.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   for (const l of LESSONS) expect(l.href.startsWith('#/') && !!l.icon).toBe(true);
 });
+
+test('lesson pages find their lesson; other pages do not', async () => {
+  const { lessonForRoute } = await import('../src/ui/lessonPlan');
+  expect(lessonForRoute('/lesson/moves')?.n).toBe(4);
+  expect(lessonForRoute('/lesson/reading/bass')?.n).toBe(7);
+  expect(lessonForRoute('/learn-reading/7')?.n).toBe(5);
+  expect(lessonForRoute('/songs')).toBeUndefined();
+  expect(lessonForRoute('/exercises')).toBeUndefined();
+});

@@ -36,6 +36,23 @@ Each step is one commit; tests and the build must pass after each.
 5. **Practice.** Icons on the buttons, the next note and its finger in
    panels, a pulsing ring on the next key's finger number.
 
+### Other screens (requested 2026-12-15: "Restyle other screens")
+
+6. **Lesson pages.** Every lesson page and reading-course step opens with
+   the same header (lesson number, stage, icon, title) and ends with
+   *All lessons* and *Next: …* buttons; the router adds both, using
+   `lessonForRoute()`. Emoji in lesson pages become icons; the reading
+   course gets a step tracker (done steps green, current step dark).
+7. **Finger strength.** Header, safety and technique tips as icon cards,
+   exercise cards like song cards.
+8. **Settings and profiles.** Input choices as selectable cards with
+   icons; the profile screen gets a welcome illustration and profile cards.
+9. **My sheet music and microphone test.** Icons on buttons, cards in the
+   new style.
+
+Cue text in practice ("👍 Thumb under", "➡️ Move your hand right") keeps its
+symbols: they are part of the spoken-style cue, tested, and quick to read.
+
 ## Rules
 
 - Animations are CSS only, loop quietly and stop under

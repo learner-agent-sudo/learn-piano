@@ -298,3 +298,26 @@ a.song-card { display: flex; flex-direction: column; gap: 10px; overflow: hidden
 .kb-wrap { padding: 10px; margin-top: 10px; }
 .kb-wrap .keyboard { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .hand .tip-badge.active { animation: none; } }
+
+/* Spec 0007: lesson pages */
+.lesson-head { display: flex; align-items: center; gap: 16px; margin: 4px 0 16px; }
+.lesson-head h1 { margin: 2px 0 0; }
+.lesson-head-icon { flex: 0 0 60px; height: 60px; border-radius: 16px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+.lesson-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+.tip-card h2 { margin: 12px 0 6px; }
+.tip-card p { margin: 0; }
+.tip-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--bg); color: var(--ink-2); display: inline-grid; place-items: center; flex: 0 0 auto; }
+.icon-title { display: flex; align-items: center; gap: 12px; }
+.move-card { margin: 16px 0; }
+.move-card .kb-wrap { border: 0; padding: 0; }
+.stepper { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.step-dot { width: 44px; height: 44px; border-radius: 99px; display: grid; place-items: center; text-decoration: none; font-weight: 700; color: var(--ink-2); background: #fff; border: 1px solid var(--line-2); }
+.step-dot.past { background: var(--ok-soft); border-color: var(--ok-soft); color: #1f5e3a; }
+.step-dot.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.step-title { font-family: var(--font-display); font-size: 1.5rem; margin: 16px 0 6px; }
+.quick-check { margin-top: 16px; }
+.feedback-ok, .feedback-bad { padding: 8px 12px; border-radius: 10px; }
+.feedback-ok { background: var(--ok-soft); } .feedback-bad { background: #fde8e8; color: #b91c1c; }
+main a:not(.btn):not(.card):not(.feature-card):not(.step-dot) { color: #9a3412; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+main a:not(.btn):not(.card):not(.feature-card):not(.step-dot):hover { color: var(--ink); }
+.score + .row { margin-top: 10px; }

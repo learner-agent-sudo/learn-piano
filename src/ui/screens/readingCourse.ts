@@ -1,6 +1,7 @@
 // "How to read sheet music": a short step-by-step course with drawn examples.
 import type { Ctx } from '../app';
 import { go, h } from '../dom';
+import { icon } from '../icons';
 import { parseNotes, type Clef, type Song } from '../../music/song';
 import { noteToMidi } from '../../music/theory';
 import { playSong } from '../../audio/synth';
@@ -113,17 +114,18 @@ export async function readingCourse(root: HTMLElement, ctx: Ctx, [nParam]: strin
   let stop: (() => void) | undefined;
   const exampleHost = h('div', { class: 'score' });
   const feedback = h('p');
-  const progress = h('div', { class: 'row' }, ...STEPS.map((_, i) =>
-    h('a', { href: `#/learn-reading/${i + 1}`, class: 'btn small' + (i + 1 === n ? ' primary' : ''), 'aria-label': `Step ${i + 1}` }, String(i + 1))));
+  const progress = h('nav', { class: 'stepper', 'aria-label': 'Steps' }, ...STEPS.map((_, i) =>
+    h('a', { href: `#/learn-reading/${i + 1}`, class: 'step-dot' + (i + 1 === n ? ' on' : i + 1 < n ? ' past' : ''),
+      'aria-label': `Step ${i + 1}`, 'aria-current': i + 1 === n ? 'step' : undefined }, String(i + 1))));
 
-  root.append(h('h1', {}, `Reading music ${n}/${STEPS.length}: ${step.title}`), progress, h('p', {}, ...step.text));
+  root.append(progress, h('h2', { class: 'step-title' }, `Step ${n} of ${STEPS.length}: ${step.title}`), h('p', { class: 'lead' }, ...step.text));
 
   if (step.example) {
     const song = miniSong(step.example);
     root.append(exampleHost, h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => {
       stop?.();
       stop = playSong(song, (i) => { for (let k = 0; k < view.noteCount; k++) view.setState(k, k === i ? 'current' : null); });
-    } }, '🔊 Hear it')));
+    } }, icon('speaker', 18), 'Hear it')));
     const view = new ScoreView(exampleHost, song, { showNoteNames: !!step.example.names, showFingers: !!step.example.fingers });
     await view.render();
     if (step.example.keys) {
@@ -139,7 +141,7 @@ export async function readingCourse(root: HTMLElement, ctx: Ctx, [nParam]: strin
   }
 
   const qz = step.question;
-  root.append(h('div', { class: 'card' },
+  root.append(h('div', { class: 'card quick-check' },
     h('strong', {}, 'Quick check: '), qz.q,
     h('div', { class: 'row', style: 'margin-top:8px' }, ...qz.options.map((o, i) => h('button', { class: 'btn', onclick: () => {
       const ok = i === qz.answer;
@@ -149,9 +151,9 @@ export async function readingCourse(root: HTMLElement, ctx: Ctx, [nParam]: strin
     } }, o))),
     feedback));
 
-  root.append(h('div', { class: 'row' },
-    n > 1 ? h('button', { class: 'btn', onclick: () => go(`/learn-reading/${n - 1}`) }, '← Back') : '',
-    n < STEPS.length ? h('button', { class: 'btn primary', onclick: () => go(`/learn-reading/${n + 1}`) }, 'Next →')
-      : h('a', { class: 'btn primary', href: '#/lessons' }, 'Done: back to lessons')));
+  root.append(h('div', { class: 'lesson-foot' },
+    n > 1 ? h('button', { class: 'btn', onclick: () => go(`/learn-reading/${n - 1}`) }, icon('arrowLeft', 18), 'Back') : '',
+    n < STEPS.length ? h('button', { class: 'btn primary', onclick: () => go(`/learn-reading/${n + 1}`) }, 'Next step', icon('arrowRight', 18))
+      : h('a', { class: 'btn primary', href: '#/lesson/reading/treble' }, 'Next: Reading notes: treble clef', icon('arrowRight', 18))));
   return () => stop?.();
 }

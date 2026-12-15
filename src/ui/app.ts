@@ -3,6 +3,7 @@ import { MicInput, MidiInput, midiSupported, type LevelListener, type NoteInput,
 import { ProfileStore, type Profile, type ProfileData } from '../store/profiles';
 import { clear, go, h } from './dom';
 import { icon, svgFrom, type IconName } from './icons';
+import { LESSONS, STAGES, lessonForRoute, type LessonInfo } from './lessonPlan';
 
 export interface Ctx {
   store: ProfileStore;
@@ -53,7 +54,10 @@ export function startApp(root: HTMLElement, routes: Route[], profileScreen: Scre
     };
     const body = h('main');
     root.append(topbar(route.title, hash, profile), body);
+    const lesson = lessonForRoute(hash);
+    if (lesson) body.append(lessonHead(lesson));
     const c = await route.screen(body, ctx, route.pattern.exec(hash)!.slice(1));
+    if (lesson && my === seq && !hash.startsWith('/learn-reading/')) body.append(lessonFoot(lesson));
     if (my === seq) cleanup = c;
     else if (typeof c === 'function') c();
   };
@@ -92,6 +96,23 @@ function topbar(title: string, hash: string, profile?: Profile): HTMLElement {
       profile ? h('a', { href: '#/profiles', class: 'profile-chip' }, h('span', { class: 'avatar', 'aria-hidden': 'true' }, profile.emoji), profile.name) : null,
     ),
   );
+}
+
+/** Every lesson page starts the same way (spec 0007): number, stage, icon and title. */
+function lessonHead(l: LessonInfo): HTMLElement {
+  return h('header', { class: 'lesson-head' },
+    h('span', { class: 'lesson-head-icon' }, icon(l.icon, 30)),
+    h('div', {},
+      h('p', { class: 'eyebrow' }, `Lesson ${l.n} of ${LESSONS.length} · ${STAGES[l.stage]}`),
+      h('h1', {}, l.title)));
+}
+
+/** …and ends with the way on. */
+function lessonFoot(l: LessonInfo): HTMLElement {
+  const next = LESSONS[l.n];
+  return h('nav', { class: 'lesson-foot', 'aria-label': 'Lessons' },
+    h('a', { class: 'btn', href: '#/lessons' }, icon('book', 18), 'All lessons'),
+    next ? h('a', { class: 'btn primary', href: next.href }, `Next: ${next.title}`, icon('arrowRight', 18)) : null);
 }
 
 function logo(): SVGSVGElement {

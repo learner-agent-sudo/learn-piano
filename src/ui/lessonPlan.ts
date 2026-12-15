@@ -44,3 +44,10 @@ export function lessonStates(quiz: Record<string, QuizProgress>, lessons: Lesson
   lessons.forEach((l, i) => { if (l.quizId && quiz[l.quizId]?.asked) last = i; });
   return lessons.map((_, i) => (i <= last ? 'done' : i === last + 1 ? 'next' : 'todo'));
 }
+
+/** The lesson a route belongs to: the /lesson/… pages and every step of the reading course. */
+export function lessonForRoute(hash: string): LessonInfo | undefined {
+  if (hash.startsWith('/learn-reading/')) return LESSONS.find((l) => l.href === '#/learn-reading/1');
+  if (!hash.startsWith('/lesson/')) return undefined;
+  return LESSONS.find((l) => l.href === `#${hash}`);
+}
