@@ -43,8 +43,10 @@ Each step is one commit; tests and the build must pass after each.
 - No GIFs or photos are shipped: drawn SVG is smaller, sharp on every
   screen and matches the colours. Real photos (for example of posture)
   can be added later by the owner.
-- "Done" for a lesson: its quiz has been answered at least once, or for
-  lessons without a quiz, nothing is shown (we don't store visits yet).
+- "Done" for a lesson: its quiz has been answered at least once, or a
+  later lesson's quiz has (the player moved past it). "Up next" is the
+  first lesson after the last done one. Rule and lesson list live in
+  `src/ui/lessonPlan.ts`, shared by Home and Lessons, with unit tests.
 - Text contrast at least 4.5:1; touch targets at least 44 px.
 
 ## Not in scope
