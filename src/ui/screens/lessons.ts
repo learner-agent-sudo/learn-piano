@@ -6,30 +6,46 @@ import type { NoteInput } from '../../audio/input';
 import { playMidi } from '../../audio/synth';
 import { Keyboard } from '../keyboard';
 import { drawSingleNote } from '../score';
+import { handShiftDemo } from '../art';
+import { icon, svgFrom } from '../icons';
+import { LESSONS, STAGES, lessonStates, type LessonInfo, type LessonState } from '../lessonPlan';
 
 export function lessonsScreen(root: HTMLElement, ctx: Ctx): void {
   const quiz = ctx.data().quiz;
-  const stat = (id: string) => {
-    const q = quiz[id];
-    return q ? h('span', { class: 'badge ok' }, `${q.correct}/${q.asked} right`) : '';
+  const states = lessonStates(quiz);
+  const done = states.filter((x) => x === 'done').length;
+  const next = LESSONS[states.indexOf('next')];
+
+  const card = (l: LessonInfo, st: LessonState) => {
+    const q = l.quizId ? quiz[l.quizId] : undefined;
+    const meta = st === 'next' ? 'Up next'
+      : [`Lesson ${l.n}`, l.extra, q ? `quiz ${q.correct}/${q.asked} right` : ''].filter(Boolean).join(' · ');
+    return h('a', { class: `card lesson-card ${st}`, href: l.href },
+      h('span', { class: 'lesson-mark', 'aria-hidden': 'true' }, st === 'done' ? icon('check', 18) : String(l.n)),
+      h('span', { class: 'lesson-body' },
+        h('span', { class: 'lesson-meta' }, meta, st === 'done' ? h('span', { class: 'sr-only' }, ', done') : ''),
+        h('span', { class: 'lesson-title' }, l.title),
+        h('span', { class: 'lesson-text' }, l.text)),
+      h('span', { class: 'lesson-icon' }, icon(l.icon, 24)));
   };
-  const card = (n: number, href: string, title: string, text: string, id?: string) =>
-    h('a', { class: 'card', href }, h('span', { class: 'badge' }, `Lesson ${n}`), ' ', id ? stat(id) : '', h('h2', {}, title), h('p', { class: 'muted' }, text));
+
+  const ring = svgFrom(`<svg width="48" height="48" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="#ECE6DA" stroke-width="6"/>
+${done ? `<circle cx="22" cy="22" r="18" fill="none" stroke="#2F7D4F" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(113 * done) / LESSONS.length} 113" transform="rotate(-90 22 22)"/>` : ''}</svg>`);
+
   root.append(
-    h('h1', {}, 'Lessons'),
-    h('p', { class: 'muted' }, 'Go in order. A few minutes a day works better than one long session.'),
-    h('div', { class: 'grid' },
-      card(1, '#/lesson/position', 'Hand position and posture', 'How to sit, how to shape your hand, and where each finger goes.'),
-      card(2, '#/lesson/keyboard', 'Find the keys', 'Black keys come in groups of 2 and 3. Learn C, D, E… and find middle C.', 'keys'),
-      card(3, '#/lesson/fingers', 'Finger numbers', 'Thumb is 1, little finger is 5, on both hands. Drill them until it is automatic.', 'fingers'),
-      card(4, '#/lesson/moves', 'Moving your hand', 'Shift, stretch, thumb under and finger over: how to reach notes outside your five fingers.'),
-      card(5, '#/learn-reading/1', 'How to read sheet music', 'Staff, clefs, note lengths, rests, bars, sharps and flats, step by step.', 'reading-course'),
-      card(6, '#/lesson/reading/treble', 'Reading notes: treble clef', 'Right-hand notes from middle C up.', 'read-treble'),
-      card(7, '#/lesson/reading/bass', 'Reading notes: bass clef', 'Left-hand notes below middle C.', 'read-bass'),
-      card(8, '#/lesson/rhythm', 'Rhythm: how many beats?', 'Name the length of notes and rests.', 'rhythm'),
-      card(9, '#/exercises', 'Finger strength', 'Short daily exercises for strong, even, independent fingers.'),
-      card(10, '#/songs', 'Warm-ups and first songs', 'Five-finger warm-ups, then Hot Cross Buns and more.'),
-    ),
+    h('div', { class: 'page-head' },
+      h('div', {}, h('h1', {}, 'Lessons'), h('p', { class: 'lead' }, 'Go in order. A few minutes a day works better than one long session.')),
+      h('div', { class: 'card done-ring' }, ring, h('div', {}, h('strong', {}, `${done} of ${LESSONS.length}`), h('div', { class: 'muted small' }, 'lessons done')))),
+    next ? h('section', { class: 'card up-next' },
+      h('div', { class: 'up-next-text' },
+        h('p', { class: 'eyebrow' }, `Up next · Lesson ${next.n}`),
+        h('h2', {}, next.title),
+        h('p', { class: 'muted' }, next.text),
+        h('a', { class: 'btn primary', href: next.href }, icon('play', 16), 'Start lesson')),
+      next.n === 4 ? handShiftDemo() : h('span', { class: 'up-next-icon' }, icon(next.icon, 72))) : '',
+    ...STAGES.map((name, si) => h('section', { class: 'stage' },
+      h('h2', { class: 'stage-title' }, `Stage ${si + 1} · ${name}`),
+      h('div', { class: 'lesson-grid' }, ...LESSONS.map((l, i) => (l.stage === si ? card(l, states[i]) : null))))),
   );
 }
 
