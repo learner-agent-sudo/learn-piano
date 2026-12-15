@@ -321,3 +321,14 @@ a.song-card { display: flex; flex-direction: column; gap: 10px; overflow: hidden
 main a:not(.btn):not(.card):not(.feature-card):not(.step-dot) { color: #9a3412; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 main a:not(.btn):not(.card):not(.feature-card):not(.step-dot):hover { color: var(--ink); }
 .score + .row { margin-top: 10px; }
+
+/* Spec 0007: Finger strength */
+.strength-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-bottom: 8px; }
+.strength-hero > div { flex: 1 1 420px; }
+.strength-art { flex: 0 1 280px; height: 140px; border-radius: 20px; overflow: hidden; }
+.strength-art .card-art { height: 140px; }
+.tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 16px 0; }
+.tip-warn { border-color: #f3c6a8; background: #fff7f1; }
+.tip-warn .tip-icon { background: var(--accent-soft); color: var(--accent); }
+.notice { border-radius: 14px; padding: 12px 16px; }
+.song-card p { margin: 0; }
