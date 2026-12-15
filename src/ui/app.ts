@@ -2,6 +2,7 @@
 import { MicInput, MidiInput, midiSupported, type LevelListener, type NoteInput, type NoteListener } from '../audio/input';
 import { ProfileStore, type Profile, type ProfileData } from '../store/profiles';
 import { clear, go, h } from './dom';
+import { icon, svgFrom, type IconName } from './icons';
 
 export interface Ctx {
   store: ProfileStore;
@@ -60,11 +61,41 @@ export function startApp(root: HTMLElement, routes: Route[], profileScreen: Scre
   void render();
 }
 
+/** Main menu (spec 0007). `match` says which routes count as inside that section. */
+export const NAV: { href: string; label: string; icon: IconName; match: RegExp }[] = [
+  { href: '#/', label: 'Home', icon: 'home', match: /^\/$/ },
+  { href: '#/lessons', label: 'Lessons', icon: 'book', match: /^\/(lessons|lesson\/|learn-reading\/)/ },
+  { href: '#/songs', label: 'Songs', icon: 'music', match: /^\/(songs|practice\/)/ },
+  { href: '#/exercises', label: 'Finger strength', icon: 'pulse', match: /^\/exercises/ },
+  { href: '#/sheets', label: 'My sheet music', icon: 'file', match: /^\/sheets/ },
+];
+
+/** The menu entry for a route, if any. */
+export function navSection(hash: string): string | undefined {
+  return NAV.find((n) => n.match.test(hash))?.href;
+}
+
 function topbar(title: string, hash: string, profile?: Profile): HTMLElement {
-  return h('div', { class: 'topbar' },
-    hash !== '/' ? h('button', { class: 'btn small', onclick: () => history.length > 1 ? history.back() : go('/'), 'aria-label': 'Back' }, '←') : null,
-    h('a', { href: '#/', class: 'btn small', 'aria-label': 'Home' }, '🏠'),
-    h('span', { class: 'title' }, title),
-    profile ? h('a', { href: '#/profiles', class: 'btn small' }, `${profile.emoji} ${profile.name}`) : null,
+  const current = navSection(hash);
+  // Pages below a section (a lesson, a song) keep a back button.
+  const isTop = NAV.some((n) => n.href === `#${hash}`);
+  return h('header', { class: 'topbar' },
+    h('div', { class: 'topbar-inner' },
+      !isTop && hash !== '/settings' && hash !== '/profiles'
+        ? h('button', { class: 'icon-btn', onclick: () => history.length > 1 ? history.back() : go('/'), 'aria-label': 'Back' }, icon('back'))
+        : null,
+      h('a', { href: '#/', class: 'brand', 'aria-label': 'Learn Piano, home' }, logo(), h('span', {}, 'Learn Piano')),
+      h('nav', { class: 'nav', 'aria-label': 'Main' },
+        ...NAV.map((n) => h('a', { href: n.href, 'aria-current': n.href === current ? 'page' : undefined }, icon(n.icon, 18), h('span', {}, n.label)))),
+      h('span', { class: 'sr-only' }, title),
+      h('a', { href: '#/settings', class: 'icon-btn', 'aria-label': 'Settings', 'aria-current': hash === '/settings' ? 'page' : undefined }, icon('gear', 22)),
+      profile ? h('a', { href: '#/profiles', class: 'profile-chip' }, h('span', { class: 'avatar', 'aria-hidden': 'true' }, profile.emoji), profile.name) : null,
+    ),
   );
+}
+
+function logo(): SVGSVGElement {
+  return svgFrom(`<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#1F2A44"/>
+<rect x="8" y="9" width="5" height="16" rx="1.5" fill="#fff"/><rect x="14.5" y="9" width="5" height="16" rx="1.5" fill="#fff"/><rect x="21" y="9" width="5" height="16" rx="1.5" fill="#fff"/>
+<rect x="11.5" y="9" width="3.5" height="9" rx="1" fill="#E8793F"/><rect x="18.5" y="9" width="3.5" height="9" rx="1" fill="#E8793F"/></svg>`);
 }

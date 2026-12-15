@@ -1,3 +1,5 @@
+import '@fontsource-variable/inter';
+import '@fontsource-variable/bricolage-grotesque';
 import './style.css';
 import { startApp, type Route } from './ui/app';
 import { exercisesScreen } from './ui/screens/exercises';
