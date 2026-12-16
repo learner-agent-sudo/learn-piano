@@ -2,6 +2,8 @@
 import * as pdfjs from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { FileStore, type SheetFile } from '../store/files';
+import { CARD_ART } from './art';
+import { icon } from './icons';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -62,35 +64,49 @@ export async function renderSheets(root: HTMLElement, profileId: string): Promis
       await showList();
     });
     const importBtn = el('label', 'btn primary', 'Import PDF or photo');
+    importBtn.prepend(icon('plus', 18));
     importBtn.append(input);
 
-    screen.append(el('h2', '', 'My sheet music'), el('p', 'muted', NOTE), importBtn);
+    const head = el('div', 'page-head');
+    const text = el('div');
+    text.append(el('h1', '', 'My sheet music'), el('p', 'lead', NOTE));
+    head.append(text, importBtn);
+    screen.append(head);
 
     const files = await store.list(profileId);
     if (files.length === 0) {
-      screen.append(el('p', 'muted', 'No sheet music yet.'));
+      // Spec 0007: an empty state with a picture instead of one grey line.
+      const empty = el('div', 'card empty-state');
+      const art = el('span', 'empty-art');
+      art.append(CARD_ART.sheets());
+      empty.append(art, el('strong', '', 'No sheet music yet'), el('p', 'muted', 'Import a PDF, or take a photo of a page, and it stays on this device.'));
+      screen.append(empty);
       return;
     }
 
     const ul = el('ul', 'sheet-list');
     for (const f of files) {
-      const li = el('li', 'card');
-      const info = el('div');
+      const li = el('li', 'card sheet-item');
+      const badge = el('span', 'tip-icon');
+      badge.append(icon('file', 22));
+      const info = el('div', 'sheet-info');
       info.append(
         el('strong', '', f.name),
         el('div', 'muted', `${fmtSize(f.size)} · ${new Date(f.addedAt).toLocaleDateString()}`),
       );
       const openBtn = el('button', 'btn', 'Open');
+      openBtn.prepend(icon('book', 18));
       openBtn.type = 'button';
       openBtn.addEventListener('click', () => void openSheet(f));
       const delBtn = el('button', 'btn danger', 'Delete');
+      delBtn.prepend(icon('trash', 18));
       delBtn.type = 'button';
       delBtn.addEventListener('click', async () => {
         if (!window.confirm(`Delete "${f.name}"?`)) return;
         await store.remove(f.id);
         await showList();
       });
-      li.append(info, openBtn, delBtn);
+      li.append(badge, info, openBtn, delBtn);
       ul.append(li);
     }
     screen.append(ul);
@@ -108,6 +124,7 @@ export async function renderSheets(root: HTMLElement, profileId: string): Promis
     const viewer = el('div', 'sheet-viewer');
     const toolbar = el('div', 'viewer-toolbar');
     const closeBtn = el('button', 'btn', 'Close');
+    closeBtn.prepend(icon('back', 18));
     closeBtn.type = 'button';
     closeBtn.addEventListener('click', () => void showList());
     toolbar.append(closeBtn, el('strong', '', f.name));
@@ -148,9 +165,11 @@ export async function renderSheets(root: HTMLElement, profileId: string): Promis
     content.style.overflow = 'auto';
     const pageLabel = el('span', 'muted', '');
     const prevBtn = el('button', 'btn', 'Prev');
+    prevBtn.prepend(icon('arrowLeft', 18));
     const nextBtn = el('button', 'btn', 'Next');
-    const zoomOutBtn = el('button', 'btn', 'zoom -');
-    const zoomInBtn = el('button', 'btn', 'zoom +');
+    nextBtn.append(icon('arrowRight', 18));
+    const zoomOutBtn = el('button', 'btn', 'Zoom out');
+    const zoomInBtn = el('button', 'btn', 'Zoom in');
     for (const b of [prevBtn, nextBtn, zoomOutBtn, zoomInBtn]) b.type = 'button';
     toolbar.append(prevBtn, pageLabel, nextBtn, zoomOutBtn, zoomInBtn);
     content.append(canvas);

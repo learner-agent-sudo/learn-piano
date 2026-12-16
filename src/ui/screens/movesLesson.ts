@@ -7,9 +7,10 @@ import { noteToMidi } from '../../music/theory';
 import { playMidi } from '../../audio/synth';
 import { h } from '../dom';
 import { Keyboard, keyboardRange } from '../keyboard';
+import { icon, type IconName } from '../icons';
 
 interface Demo {
-  icon: string;
+  icon: IconName;
   title: string;
   text: string[];
   notes: string;
@@ -19,7 +20,7 @@ interface Demo {
 
 export const MOVE_DEMOS: Demo[] = [
   {
-    icon: '➡️', title: '1. Shift: move the whole hand',
+    icon: 'shift', title: '1. Shift: move the whole hand',
     text: [
       'Lift the hand, keep its shape, and put it down on a new five-finger place. Here the thumb moves from C to G.',
       'Move during a long note or a rest, and look at the music ahead so you know where the hand goes next.',
@@ -29,7 +30,7 @@ export const MOVE_DEMOS: Demo[] = [
     practice: [{ label: 'Right hand', id: 'ex-shift-rh' }, { label: 'Left hand', id: 'ex-shift-lh' }],
   },
   {
-    icon: '↔️', title: '2. Stretch: reach one key further',
+    icon: 'stretch', title: '2. Stretch: reach one key further',
     text: [
       'The hand stays where it is; only the little finger (or the thumb) opens out to the next key, then comes back.',
       'Use it when a song goes just one key past your five fingers, like the A in Twinkle Twinkle.',
@@ -39,7 +40,7 @@ export const MOVE_DEMOS: Demo[] = [
     practice: [{ label: 'Right hand', id: 'ex-stretch-rh' }, { label: 'Left hand', id: 'ex-stretch-lh' }],
   },
   {
-    icon: '👍', title: '3. Thumb under',
+    icon: 'under', title: '3. Thumb under',
     text: [
       'To keep going past finger 3, tuck the thumb under the hand and play the next key with it; the hand then follows.',
       'Right hand: going up (to the right). Left hand: going down (to the left). This is how scales are played.',
@@ -49,7 +50,7 @@ export const MOVE_DEMOS: Demo[] = [
     practice: [{ label: 'Right hand', id: 'ex-thumb-rh' }, { label: 'Left hand', id: 'ex-thumb-lh' }, { label: 'C major scale', id: 'ex-scale-c-rh' }],
   },
   {
-    icon: '🤞', title: '4. Finger over the thumb',
+    icon: 'over', title: '4. Finger over the thumb',
     text: [
       'The opposite of thumb under: after the thumb, bring finger 2, 3 or 4 over it to the next key.',
       'Right hand: going down (to the left). Left hand: going up (to the right). Keep the wrist level; do not twist it.',
@@ -100,28 +101,27 @@ export function movesLesson(root: HTMLElement): () => void {
     reset();
     const said = h('div', { class: 'move-say', 'aria-live': 'polite' }, '');
     let stop: (() => void) | undefined;
-    const btn = h('button', { class: 'btn primary' }, '▶ Show me') as HTMLButtonElement;
+    const btn = h('button', { class: 'btn primary' }, icon('play', 16), 'Show me') as HTMLButtonElement;
     btn.onclick = () => {
       stop?.();
       reset();
-      btn.textContent = '↺ Again';
+      btn.replaceChildren(icon('restart', 18), 'Again');
       stop = playDemo(kb, notes, d.hand, (s) => { said.textContent = s; }, () => reset());
     };
     stops.push(() => stop?.());
     return h('section', { class: 'card move-card' },
-      h('h2', {}, d.icon, ' ', d.title),
+      h('h2', { class: 'icon-title' }, h('span', { class: 'tip-icon' }, icon(d.icon, 24)), d.title),
       ...d.text.map((p) => h('p', {}, p)),
       h('div', { class: 'kb-wrap' }, kb.el),
       h('div', { class: 'row' }, btn, said),
       h('p', { class: 'muted' }, 'Practise it: ', ...d.practice.flatMap((p, i) => [i ? ' · ' : '', h('a', { href: `#/practice/${p.id}` }, p.label)])));
   };
   root.append(
-    h('h1', {}, 'Moving your hand'),
-    h('p', {}, 'Many songs need more than five keys. There are four ways to get to the notes outside your hand. ',
+    h('p', { class: 'lead' }, 'Many songs need more than five keys. There are four ways to get to the notes outside your hand. ',
       'When practising, the app tells you which one comes next (for example "👍 Thumb under"), and the hand picture shows where to go.'),
     ...MOVE_DEMOS.map(card),
     h('section', { class: 'card' },
-      h('h2', {}, '💡 Tips for every move'),
+      h('h2', { class: 'icon-title' }, h('span', { class: 'tip-icon' }, icon('bulb', 24)), 'Tips for every move'),
       h('ul', {},
         h('li', {}, 'Look ahead: find the next hand place before you need it.'),
         h('li', {}, 'Move early, during a long note or a rest, not at the last moment.'),
