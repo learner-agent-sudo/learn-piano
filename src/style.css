@@ -144,7 +144,7 @@ a.card:focus-visible, .btn:focus-visible, .nav a:focus-visible { outline: 3px so
 .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 14px; }
 .filters input[type=search] { flex: 1 1 200px; font-size: 1rem; padding: 10px; border-radius: 10px; border: 1px solid #d6d1c4; min-height: 44px; }
 .chip { border: 1px solid #d6d1c4; background: #fff; border-radius: 99px; padding: 6px 14px; cursor: pointer; min-height: 36px; font-size: .95rem; }
-.chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.chip.on, .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 
 /* iPad landscape: keep score and keyboard on one screen */
 @media (min-width: 900px) and (max-height: 900px) {
@@ -393,3 +393,13 @@ main a.video-title { font-weight: 700; font-size: 1.05rem; line-height: 1.35; co
 .marker-row { display: flex; align-items: center; gap: 8px; }
 .marker-row input { flex: 1; min-width: 0; font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line-2); min-height: 44px; }
 .marker-time { min-height: 44px; font-variant-numeric: tabular-nums; }
+.repeat-card { margin: 14px 0; }
+.ab-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ab-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; border-radius: 12px; background: var(--accent-soft); }
+.ab-label { display: block; width: 100%; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.ab-time { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 4.5ch; }
+.marker-pick { font: inherit; min-height: 44px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line-2); background: #fff; max-width: 100%; }
+.loop-opts { display: flex; flex-wrap: wrap; gap: 16px 28px; margin: 14px 0; }
+.loop-opts .chips { margin-top: 6px; }
+.loop-msg:not(:empty) { margin: 10px 0 0; font-weight: 700; color: var(--accent); }
+@media (max-width: 560px) { .ab-grid { grid-template-columns: 1fr; } }
