@@ -38,3 +38,17 @@ test('survives corrupt storage', () => {
   localStorage.setItem('lp.profiles', '{not json');
   expect(store.list()).toEqual([]);
 });
+
+test('videos: add, update and remove, per profile', () => {
+  const a = store.create('A');
+  const b = store.create('B');
+  const v = store.addVideo(a.id, 'tEtukfFv3Wk', 90, 5);
+  expect(v).toEqual({ id: 'tEtukfFv3Wk', title: 'YouTube video', addedAt: 5, lastTime: 90, markers: [] });
+  expect(store.addVideo(a.id, 'tEtukfFv3Wk').lastTime).toBe(90); // adding again keeps the place
+  store.updateVideo(a.id, 'tEtukfFv3Wk', { lastTime: 300, markers: [{ t: 12, label: 'Left hand' }] });
+  expect(store.data(a.id).videos.tEtukfFv3Wk.markers).toHaveLength(1);
+  expect(store.data(b.id).videos).toEqual({});
+  expect(store.updateVideo(a.id, 'missing', { lastTime: 1 })).toBeUndefined();
+  store.removeVideo(a.id, 'tEtukfFv3Wk');
+  expect(store.data(a.id).videos).toEqual({});
+});

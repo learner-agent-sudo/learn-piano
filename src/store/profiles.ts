@@ -19,9 +19,31 @@ export interface QuizProgress {
   correct: number;
 }
 
+/** A saved point in a video (spec 0008). */
+export interface VideoMarker {
+  t: number;
+  label: string;
+}
+
+/** A YouTube video in a profile's list, with where they stopped (spec 0008). */
+export interface VideoProgress {
+  id: string;
+  title: string;
+  addedAt: number;
+  /** Seconds where playback last stopped. */
+  lastTime: number;
+  /** Length in seconds, once the player has reported it. */
+  duration?: number;
+  lastPlayed?: number;
+  markers: VideoMarker[];
+  /** Repeat section and its settings. */
+  loop?: { a: number; b: number; times: number; speed: number };
+}
+
 export interface ProfileData {
   songs: Record<string, SongProgress>;
   quiz: Record<string, QuizProgress>;
+  videos: Record<string, VideoProgress>;
   settings: { input: 'mic' | 'midi'; showNoteNames: boolean };
 }
 
@@ -69,6 +91,7 @@ export class ProfileStore {
     return {
       songs: d.songs ?? {},
       quiz: d.quiz ?? {},
+      videos: d.videos ?? {},
       settings: { input: 'mic', showNoteNames: true, ...d.settings },
     };
   }
@@ -99,6 +122,31 @@ export class ProfileStore {
     d.quiz[quizId] = q;
     this.saveData(id, d);
     return q;
+  }
+
+  /** Add a video to the list (or return it if it's already there). */
+  addVideo(id: string, videoId: string, start = 0, now = Date.now()): VideoProgress {
+    const d = this.data(id);
+    const v = d.videos[videoId] ?? { id: videoId, title: 'YouTube video', addedAt: now, lastTime: start, markers: [] };
+    d.videos[videoId] = v;
+    this.saveData(id, d);
+    return v;
+  }
+
+  /** Change some fields of a saved video; unknown videos are ignored. */
+  updateVideo(id: string, videoId: string, patch: Partial<Omit<VideoProgress, 'id'>>): VideoProgress | undefined {
+    const d = this.data(id);
+    const v = d.videos[videoId];
+    if (!v) return undefined;
+    Object.assign(v, patch);
+    this.saveData(id, d);
+    return v;
+  }
+
+  removeVideo(id: string, videoId: string): void {
+    const d = this.data(id);
+    delete d.videos[videoId];
+    this.saveData(id, d);
   }
 
   private read<T>(key: string): T | null {
