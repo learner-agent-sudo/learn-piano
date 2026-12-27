@@ -11,6 +11,8 @@ import { profilesScreen } from './ui/screens/profiles';
 import { settingsScreen } from './ui/screens/settings';
 import { movesLesson } from './ui/screens/movesLesson';
 import { songsScreen } from './ui/screens/songs';
+import { videosScreen } from './ui/screens/videos';
+import { videoScreen } from './ui/screens/video';
 
 const routes: Route[] = [
   { pattern: /^\/$/, title: 'Learn Piano', screen: homeScreen },
@@ -26,6 +28,8 @@ const routes: Route[] = [
   { pattern: /^\/lesson\/rhythm$/, title: 'Rhythm', screen: rhythmLesson },
   { pattern: /^\/learn-reading\/(\d+)$/, title: 'How to read music', screen: readingCourse },
   { pattern: /^\/exercises$/, title: 'Finger strength', screen: exercisesScreen },
+  { pattern: /^\/videos$/, title: 'Videos', screen: videosScreen },
+  { pattern: /^\/video\/([\w-]{11})$/, title: 'Video', screen: videoScreen },
   { pattern: /^\/settings$/, title: 'Settings', screen: settingsScreen },
   {
     pattern: /^\/sheets$/, title: 'My sheet music',

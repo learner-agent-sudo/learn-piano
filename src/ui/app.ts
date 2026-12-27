@@ -73,6 +73,7 @@ export const NAV: { href: string; label: string; icon: IconName; match: RegExp }
   { href: '#/lessons', label: 'Lessons', icon: 'book', match: /^\/(lessons|lesson\/|learn-reading\/)/ },
   { href: '#/songs', label: 'Songs', icon: 'music', match: /^\/(songs|practice\/)/ },
   { href: '#/exercises', label: 'Finger strength', icon: 'pulse', match: /^\/exercises/ },
+  { href: '#/videos', label: 'Videos', icon: 'video', match: /^\/(videos|video\/)/ },
   { href: '#/sheets', label: 'My sheet music', icon: 'file', match: /^\/sheets/ },
 ];
 
