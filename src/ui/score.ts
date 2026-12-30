@@ -8,6 +8,19 @@ const DURATIONS: Record<string, string> = {
 };
 const DOTTED = new Set(['3', '1.5', '0.75']);
 
+/** Height of one line of music, before zooming. */
+export const LINE_H = 130;
+/** Where the first line's own space starts: above it is only empty margin. */
+const LINE_TOP = 24;
+
+/** Line height for a song: notes far above the staff need more room, so their finger numbers are not cut off. */
+export function lineHeight(song: Song): number {
+  const step = (p: string) => 'CDEFGAB'.indexOf(p[0]) + 7 * Number(p.slice(-1));
+  const top = step(song.clef === 'bass' ? 'A3' : 'F5');
+  const above = Math.max(0, ...song.notes.map((n) => (n.pitch === 'rest' ? 0 : step(n.pitch) - top)));
+  return LINE_H + Math.max(0, above - 2) * 5;
+}
+
 export type NoteState = 'current' | 'done' | 'wrong';
 
 export interface ScoreOptions {
@@ -15,35 +28,68 @@ export interface ScoreOptions {
   showNoteNames?: boolean;
 }
 
+/** How the practice stage shows the music (spec 0007). */
+export interface ScoreLayout {
+  zoom: number;
+  /** One long line that slides along, instead of lines like on paper. */
+  oneLine: boolean;
+}
+
 export class ScoreView {
   /** SVG group of each playable (non-rest) note, in order. */
   private els: SVGElement[] = [];
+  private states: (NoteState | null)[] = [];
+  /** Where each playable note is: its line's top and its x, in pixels. */
+  private places: { top: number; x: number }[] = [];
 
   constructor(private host: HTMLElement, private song: Song, private opts: ScoreOptions = {}) {}
 
-  async render(): Promise<void> {
+  /** Draw the music. Can be called again (after a resize); note states are kept. */
+  async render(layout?: ScoreLayout): Promise<void> {
     if (document.fonts) await document.fonts.ready;
     const { song } = this;
+    this.layout = layout;
     this.host.innerHTML = '';
     this.els = [];
-    const width = Math.max(320, this.host.clientWidth || 800);
-    const barsPerLine = width < 500 ? 2 : width < 900 ? 3 : 4;
+    this.places = [];
+    const zoom = layout?.zoom ?? 1;
     const bars = splitIntoBars(song.notes, song.beatsPerBar);
-    const lines = Math.ceil(bars.length / barsPerLine);
-    const lineH = 130;
-    const renderer = new Renderer(this.host as HTMLDivElement, Renderer.Backends.SVG);
-    renderer.resize(width, lines * lineH + 20);
-    const ctx = renderer.getContext();
     const left = 10;
+    const clefW = 60; // extra room for the clef at the start of each line
+    // On one long line every bar gets the room its notes need.
+    const barWidths = bars.map((bar, b) => Math.max(130, 30 + bar.length * 46) + (b === 0 ? 30 : 0));
+    const sum = (ns: number[]) => ns.reduce((a, n) => a + n, 0);
+    const width = layout?.oneLine ? left * 2 + clefW + sum(barWidths) : Math.max(320, this.host.clientWidth || 800) / zoom;
+    const barsPerLine = layout?.oneLine ? bars.length : layout ? Math.max(1, Math.min(4, Math.round((width - 80) / 230))) : width < 500 ? 2 : width < 900 ? 3 : 4;
+    const lines = Math.ceil(bars.length / barsPerLine);
+    const lineH = layout ? lineHeight(song) : LINE_H;
+    const staveY = 20 + lineH - LINE_H;
+    let host = this.host;
+    if (layout) {
+      // The stage scrolls by whole lines, so leave out the margin above the first one.
+      const roll = document.createElement('div');
+      roll.className = 'roll';
+      host = document.createElement('div');
+      host.style.marginTop = `${-LINE_TOP * zoom}px`;
+      roll.append(host);
+      roll.style.height = `${lines * lineH * zoom}px`;
+      if (layout.oneLine) roll.append(this.pinnedClef(zoom, staveY));
+      this.host.append(roll);
+      this.host.scrollTo?.({ top: 0, left: 0 });
+    }
+    const renderer = new Renderer(host as HTMLDivElement, Renderer.Backends.SVG);
+    renderer.resize(width * zoom, (lines * lineH + LINE_TOP) * zoom);
+    const ctx = renderer.getContext();
+    ctx.scale(zoom, zoom);
 
     bars.forEach((bar, b) => {
       const line = Math.floor(b / barsPerLine);
       const col = b % barsPerLine;
       const first = col === 0;
-      const clefW = 60; // extra room for the clef at the start of each line
-      const barW = (width - left * 2 - clefW) / barsPerLine;
-      const x = left + (first ? 0 : clefW + col * barW);
-      const stave = new Stave(x, 20 + line * lineH, barW + (first ? clefW : 0));
+      const evenW = (width - left * 2 - clefW) / barsPerLine;
+      const barW = layout?.oneLine ? barWidths[b] : evenW;
+      const x = left + (first ? 0 : clefW + (layout?.oneLine ? sum(barWidths.slice(0, b)) : col * evenW));
+      const stave = new Stave(x, staveY + line * lineH, barW + (first ? clefW : 0));
       if (first) stave.addClef(song.clef);
       if (b === 0) stave.addTimeSignature(timeSignatureOf(song).join('/'));
       if (b === bars.length - 1) stave.setEndBarType(3); // final double bar
@@ -61,9 +107,39 @@ export class ScoreView {
       bar.forEach((n, i) => {
         if (n.pitch === 'rest') return;
         const el = notes[i].getSVGElement();
-        if (el) this.els.push(el);
+        if (!el) return;
+        this.els.push(el);
+        this.places.push({ top: line * lineH * zoom, x: notes[i].getAbsoluteX() * zoom });
       });
     });
+    this.els.forEach((_, i) => this.setState(i, this.states[i] ?? null));
+  }
+
+  private layout?: ScoreLayout;
+
+  /** The clef, kept in view while a long line slides underneath it. */
+  private pinnedClef(zoom: number, staveY: number): HTMLElement {
+    const width = 46; // just the clef, not the time signature after it
+    const pin = document.createElement('div');
+    pin.className = 'pinned-clef';
+    const inner = document.createElement('div');
+    inner.style.marginTop = `${-LINE_TOP * zoom}px`;
+    pin.append(inner);
+    const renderer = new Renderer(inner, Renderer.Backends.SVG);
+    renderer.resize(width * zoom, (staveY - 20 + LINE_H + LINE_TOP) * zoom);
+    const ctx = renderer.getContext();
+    ctx.scale(zoom, zoom);
+    new Stave(10, staveY, width).addClef(this.song.clef).setContext(ctx).draw();
+    return pin;
+  }
+
+  /** Bring a note into view: its line on top, or near the left of a long line. */
+  private follow(index: number): void {
+    const at = this.places[index];
+    if (!at) return;
+    if (!this.layout) this.els[index].scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    else if (this.layout.oneLine) this.host.scrollTo?.({ left: at.x - this.host.clientWidth * 0.28, behavior: 'smooth' });
+    else this.host.scrollTo?.({ top: at.top, behavior: 'smooth' });
   }
 
   private makeNote(pitch: string, beats: number, finger?: number): StaveNote {
@@ -89,11 +165,12 @@ export class ScoreView {
   }
 
   setState(index: number, state: NoteState | null): void {
+    this.states[index] = state;
     const el = this.els[index];
     if (!el) return;
     el.classList.remove('current', 'done', 'wrong');
     if (state) el.classList.add(state);
-    if (state === 'current') el.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    if (state === 'current') this.follow(index);
   }
 
   get noteCount(): number {

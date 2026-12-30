@@ -8,6 +8,10 @@ const SVG = 'http://www.w3.org/2000/svg';
 const HAND_ROOM = 80;
 /** Height of the key-name strip above the keys when hands are shown. */
 const LABEL_STRIP = 16;
+export const WHITE_KEY_W = 30;
+const WHITE_KEY_H = 120;
+/** Full height of a keyboard with hands, in keyboard units. */
+export const KEYBOARD_UNITS_H = LABEL_STRIP + WHITE_KEY_H + HAND_ROOM;
 
 /** A keyboard range (white keys at both ends) around these notes, with room for a hand. */
 export function keyboardRange(midis: number[], compact = false): [number, number] {
@@ -34,7 +38,7 @@ export class Keyboard {
   constructor(private low = 48, private high = 72, opts: { labels?: boolean; hands?: boolean } = {}) {
     const whites = this.whites;
     for (let m = low; m <= high; m++) if (isWhiteKey(m)) whites.push(m);
-    const W = 30, H = 120;
+    const W = WHITE_KEY_W, H = WHITE_KEY_H;
     this.el = document.createElementNS(SVG, 'svg');
     // With hands, the key names go in a strip above the keys, where the hands can't hide them.
     const strip = opts.hands ? LABEL_STRIP : 0;

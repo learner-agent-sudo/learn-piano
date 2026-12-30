@@ -23,6 +23,8 @@ export const HAND_IMAGE = {
 
 /** Where the four fingers rest on the keys (y, keys are 120 long): just in front of the black keys. */
 const FINGERS_Y = 58;
+/** The hand's name stays above the bottom edge of the picture (y 200), also on a wide-open hand. */
+const NAME_MAX_Y = 188;
 const MIN_SCALE = 0.2, MAX_SCALE = 0.34;
 
 export interface HandPlacement {
@@ -102,7 +104,7 @@ export function drawHand(p: HandPlacement, tips: Map<Finger, Point>, opts: DrawO
   }
   // Name the hand on its wrist, so two hands are easy to tell apart.
   const s = p.w / HAND_IMAGE.w;
-  const label = el('text', { x: p.x + p.w / 2 + (p.mirror ? -1 : 1) * 40 * s, y: p.y + 560 * s, class: 'hand-name' });
+  const label = el('text', { x: p.x + p.w / 2 + (p.mirror ? -1 : 1) * 40 * s, y: Math.min(p.y + 560 * s, NAME_MAX_Y), class: 'hand-name' });
   label.textContent = p.mirror ? 'Left hand' : 'Right hand';
   g.append(label);
   return g;
