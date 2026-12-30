@@ -141,7 +141,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .progress-bar { flex: 1; height: 8px; background: #e5e7eb; border-radius: 99px; overflow: hidden; }
 .progress-bar > div { height: 100%; width: 0; background: var(--accent); transition: width .25s; }
 .message { min-height: 1.4em; margin: 0 0 6px; font-weight: 600; color: var(--warn); }
-.message:empty { display: none; }
+.message:empty, .message:has(> span:empty) { display: none; }
 .result-card { text-align: center; }
 .result-card ul { text-align: left; display: inline-block; }
 .result-card .row { justify-content: center; }
