@@ -60,9 +60,11 @@ export function startApp(root: HTMLElement, routes: Route[], profileScreen: Scre
   void render();
 }
 
+export const goBack = () => (history.length > 1 ? history.back() : go('/'));
+
 function topbar(title: string, hash: string, profile?: Profile): HTMLElement {
   return h('div', { class: 'topbar' },
-    hash !== '/' ? h('button', { class: 'btn small', onclick: () => history.length > 1 ? history.back() : go('/'), 'aria-label': 'Back' }, '←') : null,
+    hash !== '/' ? h('button', { class: 'btn small', onclick: goBack, 'aria-label': 'Back' }, '←') : null,
     h('a', { href: '#/', class: 'btn small', 'aria-label': 'Home' }, '🏠'),
     h('span', { class: 'title' }, title),
     profile ? h('a', { href: '#/profiles', class: 'btn small' }, `${profile.emoji} ${profile.name}`) : null,
