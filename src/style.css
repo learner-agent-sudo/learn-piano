@@ -165,3 +165,6 @@ a.continue-card { display: flex; align-items: center; gap: 14px; margin: 6px 0 1
   .grid a.card h2 { margin: 0; font-size: 1.1rem; }
   .grid a.card p { margin: 2px 0 0; font-size: .9rem; }
 }
+.update-bar { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20;
+  background: var(--accent); color: #fff; border: 0; border-radius: 99px; padding: 12px 20px; font-size: 1rem; font-weight: 700;
+  box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; }

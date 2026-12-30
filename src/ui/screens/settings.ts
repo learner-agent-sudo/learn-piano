@@ -30,7 +30,7 @@ export function settingsScreen(root: HTMLElement, ctx: Ctx): () => void {
         h('input', { type: 'checkbox', checked: data.settings.showNoteNames, onchange: (e: Event) => set({ showNoteNames: (e.target as HTMLInputElement).checked }) }),
         h('div', {}, h('strong', {}, 'Show note names under the notes'), h('div', { class: 'muted' }, 'Helpful at first. Turn it off to practise reading.'))),
       h('h2', {}, 'About'),
-      h('p', { class: 'muted' }, `App version: ${__APP_VERSION__}. To get the newest version, reload the page while online.`),
+      h('p', { class: 'muted' }, `App version: ${__APP_VERSION__}. If it doesn't match the newest version, close the tab (or the home-screen app) and open it again while online.`),
     );
   };
   draw();

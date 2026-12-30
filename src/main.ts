@@ -1,3 +1,4 @@
+import { watchForUpdates } from './update';
 import './style.css';
 import { startApp, type Route } from './ui/app';
 import { exercisesScreen } from './ui/screens/exercises';
@@ -36,5 +37,6 @@ startApp(document.querySelector<HTMLDivElement>('#app')!, routes, (root) => prof
 
 // Offline support in production builds only (a service worker gets in the way during development).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => void navigator.serviceWorker.register('./sw.js'));
+  window.addEventListener('load', () => void navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }));
+  watchForUpdates();
 }
