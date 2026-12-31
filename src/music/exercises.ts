@@ -88,4 +88,18 @@ export const EXERCISES: Song[] = [
     tip: 'Thumb on middle C. Going down, tuck the thumb under finger 3 to play G. Coming up, bring finger 3 over the thumb to play A.',
     notes: parseNotes(`C4:1:1 B3:1:2 A3:1:3 G3:1:1 | A3:1:3 B3:1:2 C4:2:1 | C4:1:1 B3:1:2 A3:1:3 G3:1:1 | A3:1:3 B3:1:2 C4:2:1`),
   }),
+  ex({
+    id: 'ex-reach-rh', title: 'Reach A and B (right hand)', level: 2, hand: 'R', clef: 'treble', beatsPerBar: 4, tempo: 60,
+    tip: 'Three ways: first stretch finger 5 to A and come back; then move the hand (thumb on E) for A and B; then walk up with the thumb under on F.',
+    notes: parseNotes(`C4:1:1 E4:1:3 G4:1:5 A4:1:5 | G4:1:5 E4:1:3 C4:2:1 | C4:1:1 E4:1:3 G4:2:5 | G4:1:3 A4:1:4 B4:2:5 |
+      A4:1:4 G4:1:3 E4:2:1 | G4:1:5 E4:1:3 C4:2:1 | C4:1:1 D4:1:2 E4:1:3 F4:1:1 | G4:1:2 A4:1:3 B4:2:4 |
+      A4:1:3 G4:1:2 F4:1:1 E4:1:3 | D4:1:2 C4:1:1 rest:2`),
+  }),
+  ex({
+    id: 'ex-reach-lh', title: 'Reach A and B (left hand)', level: 2, hand: 'L', clef: 'bass', beatsPerBar: 4, tempo: 60,
+    tip: 'Three ways: first stretch the thumb to A and come back; then move the hand (thumb on B) for A and B; then walk up with finger 3 over the thumb to A.',
+    notes: parseNotes(`C3:1:5 E3:1:3 G3:1:1 A3:1:1 | G3:1:1 E3:1:3 C3:2:5 | C3:1:5 E3:1:3 G3:2:1 | G3:1:3 A3:1:2 B3:2:1 |
+      A3:1:2 G3:1:3 E3:2:5 | G3:1:1 E3:1:3 C3:2:5 | C3:1:5 D3:1:4 E3:1:3 F3:1:2 | G3:1:1 A3:1:3 B3:2:2 |
+      A3:1:3 G3:1:1 F3:1:2 E3:1:3 | D3:1:4 C3:1:5 rest:2`),
+  }),
 ];

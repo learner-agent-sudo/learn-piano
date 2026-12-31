@@ -31,7 +31,7 @@ export const MORE_SONGS: Song[] = [
     tip: 'The cuckoo calls with fingers 5 and 3: long, short. Count three in every bar.',
     notes: `G4:2:5 E4:1:3 | G4:2:5 E4:1:3 | D4:1:2 C4:1:1 D4:1:2 | C4:2:1 rest:1 |
       D4:1:2 D4:1:2 E4:1:3 | F4:2:4 D4:1:2 | E4:1:3 E4:1:3 F4:1:4 | G4:2:5 E4:1:3 |
-      G4:2:5 E4:1:3 | G4:2:5 E4:1:3 | D4:1:2 C4:1:1 D4:1:2 | C4:2:1 rest:1`,
+      G4:2:5 E4:1:3 | G4:2:5 E4:1:3 | F4:1:4 E4:1:3 D4:1:2 | C4:2:1 rest:1`,
   }),
 
   // --- Medium: A, B or a low note outside the five fingers ---
@@ -131,7 +131,7 @@ export const MORE_SONGS: Song[] = [
     tip: 'Start slowly! In bar 4 the hand jumps up an octave and runs down: finger 3 crosses over the thumb on E.',
     notes: `C4:2:1 D4:0.5:2 F4:0.5:4 E4:0.5:3 D4:0.5:2 | G4:1:4 G4:1:4 G4:0.5:4 A4:0.5:5 E4:0.5:2 F4:0.5:3 | D4:1:1 D4:1:1 D4:0.5:1 F4:0.5:3 E4:0.5:2 D4:0.5:1 |
       C4:0.5:1 C5:0.5:5 B4:0.5:4 A4:0.5:3 G4:0.5:2 F4:0.5:1 E4:0.5:3 D4:0.5:2 |
-      C4:2:1 D4:0.5:2 F4:0.5:4 E4:0.5:3 D4:0.5:2 | G4:1:4 G4:1:4 G4:0.5:4 A4:0.5:5 E4:0.5:2 F4:0.5:3 | D4:1:1 D4:1:1 D4:0.5:1 F4:0.5:3 E4:0.5:2 D4:0.5:1 | C4:2:1 rest:2`,
+      C4:2:1 D4:0.5:2 F4:0.5:4 E4:0.5:3 D4:0.5:2 | G4:1:4 G4:1:4 G4:0.5:4 A4:0.5:5 E4:0.5:2 F4:0.5:3 | D4:1:1 D4:1:1 D4:0.5:1 F4:0.5:3 E4:0.5:2 D4:0.5:1 | C4:0.5:1 G4:0.5:5 D4:0.5:2 E4:0.5:3 C4:1:1 rest:1`,
   }),
   rh({
     id: 'eine-kleine', title: 'Eine kleine Nachtmusik (opening)', composer: 'W. A. Mozart (1787)', level: 3, beatsPerBar: 4, tempo: 90,
@@ -149,7 +149,7 @@ export const MORE_SONGS: Song[] = [
   }),
   rh({
     id: 'greensleeves', title: 'Greensleeves', composer: 'Traditional English (1580)', level: 3, beatsPerBar: 3, tempo: 100,
-    tip: 'Also known as "What Child Is This?". Thumb on A to start; at the first D the hand moves down so the thumb is on G. Watch for the black keys G# and F#.',
+    tip: 'Also known as "What Child Is This?". Thumb on A to start. Black keys: G# and F#.',
     notes: `rest:2 A4:1:1 | C5:2:2 D5:1:3 | E5:1.5:4 F5:0.5:5 E5:1:4 | D5:2:5 B4:1:3 | G4:1.5:1 A4:0.5:2 B4:1:3 |
       C5:2:4 A4:1:2 | A4:1.5:4 G#4:0.5:3 A4:1:4 | B4:2:5 G#4:1:3 | E4:2:1 A4:1:1 |
       C5:2:2 D5:1:3 | E5:1.5:4 F5:0.5:5 E5:1:4 | D5:2:5 B4:1:3 | G4:1.5:1 A4:0.5:2 B4:1:3 |
