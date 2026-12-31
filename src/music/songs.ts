@@ -1,6 +1,7 @@
 // Built-in pieces. All melodies are traditional or long out of copyright
 // (public domain). Finger numbers are beginner suggestions in "C position":
 // right hand thumb (1) on middle C, left hand little finger (5) on the C below.
+import { MORE_SONGS } from './moreSongs';
 import { EXERCISES } from './exercises';
 import { midiToNote, noteToMidi } from './theory';
 import { parseNotes, type Finger, type Song } from './song';
@@ -354,8 +355,10 @@ export function leftHandCopy(song: Song): Song {
   };
 }
 
+SONGS.push(...MORE_SONGS);
+
 /** Right-hand songs in the C position that also get a left-hand version. */
-const MIRRORED = ['jingle-bells', 'saints'];
+const MIRRORED = ['jingle-bells', 'saints', 'aunt-rhody', 'cuckoo', 'new-world-largo', 'spring'];
 for (const id of MIRRORED) SONGS.push(leftHandCopy(SONGS.find((s) => s.id === id)!));
 
 /** Finds a song or an exercise by id. */

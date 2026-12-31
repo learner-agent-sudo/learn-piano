@@ -91,3 +91,16 @@ test('a time signature, when given, matches the bar length', () => {
   }
   expect(timeSignatureOf(SONGS.find((s) => s.id === 'fur-elise')!)).toEqual([3, 8]);
 });
+
+import { MORE_SONGS } from '../src/music/moreSongs';
+import { movesIn } from '../src/music/handPosition';
+test('the new easy songs stay in one hand position', () => {
+  const easy = MORE_SONGS.filter((s) => s.level === 1);
+  expect(easy.length).toBeGreaterThanOrEqual(4);
+  for (const s of easy) expect(movesIn(s.notes, s.hand), s.id).toHaveLength(0);
+});
+
+test('every new song has a tip, and a left-hand copy exists for the C-position ones', () => {
+  for (const s of MORE_SONGS) expect(s.tip, s.id).toBeTruthy();
+  for (const id of ['aunt-rhody', 'cuckoo', 'new-world-largo', 'spring']) expect(SONGS.some((s) => s.id === `${id}-lh`), id).toBe(true);
+});

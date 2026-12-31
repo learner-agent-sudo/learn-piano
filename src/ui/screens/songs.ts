@@ -1,7 +1,7 @@
 import type { Ctx } from '../app';
 import { clear, h } from '../dom';
 import { SONGS } from '../../music/songs';
-import type { Song } from '../../music/song';
+import { timeSignatureOf, type Song } from '../../music/song';
 
 /** 0-3 stars from the best accuracy. */
 export function stars(best: number | undefined): number {
@@ -15,6 +15,8 @@ export function filterSongs(songs: Song[], query: string, level: number | null, 
     .filter((s) => (!q || `${s.title} ${s.composer}`.toLowerCase().includes(q)) && (level === null || s.level === level) && (hand === null || s.hand === hand))
     .sort((a, b) => a.level - b.level || a.title.localeCompare(b.title));
 }
+
+const signature = (s: Song) => timeSignatureOf(s).join('/');
 
 export function songsScreen(root: HTMLElement, ctx: Ctx): void {
   const progress = ctx.data().songs;
@@ -45,7 +47,7 @@ export function songsScreen(root: HTMLElement, ctx: Ctx): void {
         h('div', { class: 'row' },
           h('span', { class: `badge l${s.level}` }, ['', 'Easy', 'Medium', 'Harder'][s.level]),
           h('span', { class: 'badge' }, s.hand === 'R' ? '🫱 Right hand' : '🫲 Left hand'),
-          s.beatsPerBar === 3 ? h('span', { class: 'badge' }, '3/4') : ''),
+          signature(s) === '4/4' ? '' : h('span', { class: 'badge' }, signature(s))),
         h('h2', {}, s.title),
         h('div', { class: 'row' },
           h('span', { class: 'muted' }, s.composer),

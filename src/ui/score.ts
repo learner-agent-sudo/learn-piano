@@ -100,7 +100,7 @@ export class ScoreView {
       const voice = new Voice({ numBeats, beatValue }).setStrict(false);
       voice.addTickables(notes);
       // Beam before formatting: beaming can flip stems, which moves the finger numbers.
-      const beams = Beam.generateBeams(notes);
+      const beams = Beam.generateBeams(notes, { groups: Beam.getDefaultBeamGroups(timeSignatureOf(song).join('/')) });
       new Formatter().joinVoices([voice]).formatToStave([voice], stave);
       voice.draw(ctx, stave);
       beams.forEach((bm) => bm.setContext(ctx).draw());
