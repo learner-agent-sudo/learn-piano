@@ -8,7 +8,7 @@ import { playMidi, playSong, startMetronome } from '../../audio/synth';
 import { exerciseComments, exerciseStats } from '../../practice/exerciseStats';
 import { Keyboard } from '../keyboard';
 import { lineHeight, ScoreView } from '../score';
-import { classifyMove, handPositions, sectionAt, type PositionSection } from '../../music/handPosition';
+import { classifyMove, handPositions, sectionAt, shownPositions, type PositionSection } from '../../music/handPosition';
 import { completePosition } from '../hand';
 import { planStage, rangeOfWhites, whitesNeeded } from '../stage';
 import { DEMO_TAIL_MS, RestartWatcher } from '../../practice/retry';
@@ -91,6 +91,9 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   // Index into song.notes (which includes rests) for each playable note.
   const songIndex = song.notes.flatMap((n, i) => (n.pitch === 'rest' ? [] : [i]));
   const sections = handPositions(song.notes, song.hand);
+  // The same sections as drawn: in a stretch the resting fingers stay put.
+  const drawn = shownPositions(song.notes, song.hand);
+  const drawnPos = (s: PositionSection | undefined) => (s ? drawn[sections.indexOf(s)].pos : new Map());
   let lastSection: PositionSection | undefined | null = null;
 
   // The keyboard is built to fit the screen, and again when the device is
@@ -98,7 +101,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   const allKeys = Array.from({ length: 88 }, (_, i) => i + 21).filter(isWhiteKey);
   const keysNeeded = [
     ...song.notes.filter((n) => n.pitch !== 'rest').map((n) => noteToMidi(n.pitch)),
-    ...sections.flatMap((s) => [...completePosition(s.pos, song.hand, allKeys).values()]),
+    ...drawn.flatMap((s) => [...completePosition(s.pos, song.hand, allKeys).values()]),
   ];
   let kb: Keyboard | undefined;
   let shown: { pos: PositionSection['pos']; midi: number | null; finger?: number } = { pos: new Map(), midi: null };
@@ -161,11 +164,10 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
   const showNext = () => {
     const n = session.expected;
     const section = n ? sectionAt(sections, songIndex[session.position]) : undefined;
-    const pos = section?.pos ?? new Map();
     if (section !== lastSection) {
       const prev = lastSection;
       lastSection = section;
-      showHand(pos);
+      showHand(drawnPos(section));
       // One short cue naming the move; the drawn hand shows where.
       say(!n ? '' : session.position === 0 || !prev || !section ? '✋ Place your hand' : moveCue(prev, section));
     }
@@ -303,7 +305,7 @@ export async function practiceScreen(root: HTMLElement, ctx: Ctx, [id]: string[]
     stopPlayback = playSong(song, (i) => {
       if (i === -1) return endDemo();
       const section = sectionAt(sections, songIndex[i]);
-      if (section !== demoSection) showHand(section?.pos ?? new Map());
+      if (section !== demoSection) showHand(drawnPos(section));
       demoSection = section;
       const n = session.notes[i];
       showTarget(playable[i], n.finger);

@@ -1,7 +1,7 @@
 // Lesson: how the hand moves when the notes leave its five-finger place
 // (spec 0005). Each move has a short explanation and a keyboard demo that
 // plays the notes and shows the hand picture moving.
-import { handPositions, movesIn, sectionAt } from '../../music/handPosition';
+import { movesIn, sectionAt, shownPositions } from '../../music/handPosition';
 import { parseNotes, type Hand, type SongNote } from '../../music/song';
 import { noteToMidi } from '../../music/theory';
 import { playMidi } from '../../audio/synth';
@@ -64,7 +64,7 @@ const BEAT_MS = 700;
 
 /** Plays a demo on the keyboard: the hand picture moves and each move is named. Returns a stop function. */
 export function playDemo(kb: Keyboard, notes: SongNote[], hand: Hand, say: (text: string) => void, done: () => void): () => void {
-  const sections = handPositions(notes, hand);
+  const sections = shownPositions(notes, hand);
   const moves = new Map(movesIn(notes, hand).map((m) => [m.index, m.move.label]));
   let stopped = false;
   const timers: number[] = [];
@@ -95,7 +95,7 @@ export function movesLesson(root: HTMLElement): () => void {
     const midis = notes.filter((n) => n.pitch !== 'rest').map((n) => noteToMidi(n.pitch));
     const [lo, hi] = keyboardRange(midis, true);
     const kb = new Keyboard(lo, hi, { hands: true });
-    const first = handPositions(notes, d.hand)[0];
+    const first = shownPositions(notes, d.hand)[0];
     const reset = () => { if (first) kb.setPosition(first.pos, d.hand); kb.setTarget(null); };
     reset();
     const said = h('div', { class: 'move-say', 'aria-live': 'polite' }, '');
@@ -127,6 +127,7 @@ export function movesLesson(root: HTMLElement): () => void {
         h('li', {}, 'Move early, during a long note or a rest, not at the last moment.'),
         h('li', {}, 'Keep the hand curved and the wrist level while it moves.'),
         h('li', {}, 'Practise the move slowly on its own first, then in the song.'))),
+    h('p', {}, 'Next: which of these do you need for A or B? ', h('a', { href: '#/lesson/reach' }, 'Reaching A, B and beyond'), '.'),
   );
   return () => stops.forEach((s) => s());
 }

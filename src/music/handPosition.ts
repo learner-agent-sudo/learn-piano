@@ -178,3 +178,24 @@ export function movesIn(notes: SongNote[], hand: 'R' | 'L' = 'R'): { index: numb
   }
   return out;
 }
+
+/**
+ * Hand positions as they should be drawn. A section only lists the fingers it
+ * uses; when the move into it is a stretch (or coming back from one), the
+ * other fingers stay where they were, instead of the whole hand sliding along.
+ */
+export function shownPositions(notes: SongNote[], hand: 'R' | 'L' = 'R'): PositionSection[] {
+  const dir = hand === 'R' ? 1 : -1;
+  const moves = new Map(movesIn(notes, hand).map((m) => [m.index, m.move.kind]));
+  let before = new Map<Finger, number>();
+  return handPositions(notes, hand).map(({ start, pos }) => {
+    const kind = moves.get(start);
+    // Resting fingers first: neighbours are placed next to them, not next to the stretched one.
+    const resting = kind === 'stretch' || kind === 'back'
+      ? [...before].filter(([g, m]) => [...pos].every(([f, key]) => f !== g && (g - f) * dir * (m - key) > 0))
+      : [];
+    const shown = new Map([...resting, ...pos]);
+    before = shown;
+    return { start, pos: shown };
+  });
+}
