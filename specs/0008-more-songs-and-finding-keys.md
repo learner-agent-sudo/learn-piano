@@ -10,11 +10,17 @@ About 30 more public-domain pieces, under the copyright rules of spec 0004:
 nursery and folk songs, carols and famous classical themes, levels 1 to 3.
 Left-hand copies of the ones that stay in the C position.
 
-New this time: each melody is compared with a published folk-tune collection
-(the Essen, Ryan's Mammoth and O'Neill's collections in the `music21`
-package) or with a web source, because the last round was typed from memory
-only. The comparison is a development check; nothing is copied from those
-files. Pieces that cannot be confirmed are left out or reported to the owner.
+New this time: the notes of each melody (not the rhythm) are compared with
+published tune collections, because the last round was typed from memory only:
+the Essen, Ryan's Mammoth and O'Neill's collections in the `music21` package,
+and the 214,000 public-domain tunes of the `irishman` data set. The comparison
+is a development check; nothing is copied from those files.
+
+Result: 23 of the 29 new pieces, and all the earlier songs except London
+Bridge (close variants only) and Für Elise (not in the collections), match a
+published tune. Not confirmed this way: Go Tell Aunt Rhody, Spring, the Canon,
+the Mountain King, the Bridal Chorus and Eine kleine Nachtmusik (the last two
+agree with web sources for their opening notes).
 
 Songs in 6/8 get their notes beamed in threes, and the song list shows the
 real time signature.
@@ -46,6 +52,12 @@ The rule is a pure function, `adviseReach()` in `src/music/reach.ts`, so the
 answer, the demo and the quiz always agree.
 
 New exercises: reach A and B, right and left hand.
+
+## 4. A stretch must look like a stretch
+
+Found while building this: on "Stretch finger 5" the drawn hand slid along
+as a whole. `shownPositions()` keeps the resting fingers on their keys, in
+practice and in the lessons.
 
 ## Out of scope
 

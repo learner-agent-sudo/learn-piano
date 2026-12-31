@@ -126,6 +126,32 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.1
 
 /* Moving your hand lesson */
 .move-card .keyboard { max-height: 230px; }
+/* Find the keys: black-key groups */
+.key.black.grp2 { fill: #0f766e; }
+.key.black.grp3 { fill: #7c3aed; }
+.key.white.found { fill: #fde68a; }
+.key.black.found { fill: #f59e0b; }
+.grp { color: #fff; font-weight: 700; border-radius: 6px; padding: 1px 8px; }
+.grp.grp2 { background: #0f766e; }
+.grp.grp3 { background: #7c3aed; }
+.explorer .keyboard { max-height: 240px; }
+.explore-rule { font-size: 1.15rem; font-weight: 700; min-height: 3em; margin: 12px 0 6px; }
+
+/* Reaching A and B */
+.rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.rules li { display: flex; gap: 12px; align-items: flex-start; }
+.rule-icon { font-size: 1.6rem; line-height: 1.2; }
+.ask { display: grid; gap: 10px; }
+.ask-label { font-weight: 700; }
+.ask-answer { font-size: 1.25rem; margin: 16px 0 4px; }
+.ask-note { text-align: center; }
+/* Keyboard and staff side by side where there is room */
+.ask-show { display: flex; flex-wrap: wrap; gap: 0 16px; align-items: center; justify-content: center; }
+.ask-demo { flex: 1 1 480px; min-width: 0; max-width: 100%; }
+.ask-demo .keyboard.with-hands { max-height: min(340px, 48vh); }
+section.card + section.card, .card.explorer + .card, .row + .card { margin-top: 14px; }
+.reach-question { margin-bottom: 12px; }
+.reach-notes { font-size: 1.8rem; margin-top: 4px; }
 .move-say { font-weight: 800; font-size: 1.15rem; min-height: 1.5em; }
 
 a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }

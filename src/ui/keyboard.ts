@@ -169,6 +169,11 @@ export class Keyboard {
     this.el.appendChild(t);
   }
 
+  /** Give these keys, and only these, an extra CSS class (for explanations). */
+  tint(midis: number[], cls: string): void {
+    this.keys.forEach((k, m) => k.classList.toggle(cls, midis.includes(m)));
+  }
+
   /** Highlight several keys at once (for explanations). */
   mark(midis: number[]): void {
     midis.forEach((m) => this.keys.get(m)?.classList.add('target'));

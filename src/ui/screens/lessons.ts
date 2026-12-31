@@ -1,11 +1,12 @@
 import type { Ctx } from '../app';
 import type { Finger, Hand } from '../../music/song';
 import { clear, h } from '../dom';
-import { midiToNote, noteToMidi, pitchClassName } from '../../music/theory';
+import { isWhiteKey, midiToNote, noteToMidi, pitchClassName } from '../../music/theory';
 import type { NoteInput } from '../../audio/input';
 import { playMidi } from '../../audio/synth';
 import { Keyboard } from '../keyboard';
 import { drawSingleNote } from '../score';
+import { blackGroup, describeKey, KEY_RULES, keysNamed, LETTERS, type Letter } from '../../music/findKeys';
 
 export function lessonsScreen(root: HTMLElement, ctx: Ctx): void {
   const quiz = ctx.data().quiz;
@@ -20,15 +21,16 @@ export function lessonsScreen(root: HTMLElement, ctx: Ctx): void {
     h('p', { class: 'muted' }, 'Go in order. A few minutes a day works better than one long session.'),
     h('div', { class: 'grid' },
       card(1, '#/lesson/position', 'Hand position and posture', 'How to sit, how to shape your hand, and where each finger goes.'),
-      card(2, '#/lesson/keyboard', 'Find the keys', 'Black keys come in groups of 2 and 3. Learn C, D, E… and find middle C.', 'keys'),
+      card(2, '#/lesson/keyboard', 'Find the keys', 'Tap a letter to see where it is. The black keys show you the way, and then a quiz.', 'keys'),
       card(3, '#/lesson/fingers', 'Finger numbers', 'Thumb is 1, little finger is 5, on both hands. Drill them until it is automatic.', 'fingers'),
       card(4, '#/lesson/moves', 'Moving your hand', 'Shift, stretch, thumb under and finger over: how to reach notes outside your five fingers.'),
-      card(5, '#/learn-reading/1', 'How to read sheet music', 'Staff, clefs, note lengths, rests, bars, sharps and flats, step by step.', 'reading-course'),
-      card(6, '#/lesson/reading/treble', 'Reading notes: treble clef', 'Right-hand notes from middle C up.', 'read-treble'),
-      card(7, '#/lesson/reading/bass', 'Reading notes: bass clef', 'Left-hand notes below middle C.', 'read-bass'),
-      card(8, '#/lesson/rhythm', 'Rhythm: how many beats?', 'Name the length of notes and rests.', 'rhythm'),
-      card(9, '#/exercises', 'Finger strength', 'Short daily exercises for strong, even, independent fingers.'),
-      card(10, '#/songs', 'Warm-ups and first songs', 'Five-finger warm-ups, then Hot Cross Buns and more.'),
+      card(5, '#/lesson/reach', 'Reaching A, B and beyond', 'Fingers on C to G, and the music wants A or B? Stay, stretch or move: ask, watch, then a quiz.', 'reach'),
+      card(6, '#/learn-reading/1', 'How to read sheet music', 'Staff, clefs, note lengths, rests, bars, sharps and flats, step by step.', 'reading-course'),
+      card(7, '#/lesson/reading/treble', 'Reading notes: treble clef', 'Right-hand notes from middle C up.', 'read-treble'),
+      card(8, '#/lesson/reading/bass', 'Reading notes: bass clef', 'Left-hand notes below middle C.', 'read-bass'),
+      card(9, '#/lesson/rhythm', 'Rhythm: how many beats?', 'Name the length of notes and rests.', 'rhythm'),
+      card(10, '#/exercises', 'Finger strength', 'Short daily exercises for strong, even, independent fingers.'),
+      card(11, '#/songs', 'Warm-ups and first songs', 'Five-finger warm-ups, then Hot Cross Buns and more.'),
     ),
   );
 }
@@ -140,21 +142,60 @@ const pick = <T,>(a: T[], not?: T): T => {
   return x;
 };
 
+/** Tap a letter (or a key): every key with that name lights up, with the rule for finding it. */
+export function keyExplorer(): HTMLElement {
+  const [lo, hi] = [48, 72];
+  const kb = new Keyboard(lo, hi);
+  kb.tint(blackGroup(2, lo, hi), 'grp2');
+  kb.tint(blackGroup(3, lo, hi), 'grp3');
+  const text = h('p', { class: 'explore-rule', 'aria-live': 'polite' });
+  const staff = h('div');
+  const staffName = h('div', { class: 'muted small' });
+  const buttons = h('div', { class: 'quiz-answers' });
+  const show = (midi: number, all: boolean) => {
+    const name = pitchClassName(midiToNote(midi));
+    kb.tint(all ? keysNamed(name, lo, hi) : [midi], 'found');
+    text.textContent = describeKey(midi);
+    buttons.querySelectorAll('button').forEach((b) => b.classList.toggle('primary', b.textContent === name));
+    staffName.textContent = `${midiToNote(midi)} on the staff`;
+    // The course teaches the treble clef from middle C up; lower keys are left-hand notes.
+    void drawSingleNote(staff, midiToNote(midi), midi >= 60 ? 'treble' : 'bass', 1);
+  };
+  LETTERS.forEach((l) => buttons.append(h('button', { class: 'btn', onclick: () => {
+    const midi = noteToMidi(`${l}4`);
+    playMidi(midi, 0.5);
+    show(midi, true);
+  } }, l)));
+  kb.onPress((m) => { playMidi(m, 0.5); show(m, isWhiteKey(m)); });
+  show(noteToMidi('C4'), true);
+  return h('div', { class: 'card explorer' }, h('p', { class: 'muted' }, 'Tap a letter, or any key:'), buttons, text, kb.el,
+    h('div', { class: 'ask-note' }, staff, staffName));
+}
+
 export function keyboardLesson(root: HTMLElement, ctx: Ctx): () => void {
   const kb = new Keyboard(48, 72, { labels: false });
   let last = '';
   return drill(root, ctx, 'keys', [
     h('h1', {}, 'Find the keys'),
-    h('p', {}, 'The black keys come in groups of two and three. ', h('strong', {}, 'C'), ' is the white key just left of each group of two. ',
-      'Middle C is the C nearest the middle of your piano (usually right under the brand name).'),
-    h('p', { class: 'muted' }, 'Play the named key on your piano (any octave), or tap it below.'),
+    h('p', {}, 'White keys all look the same, so look at the ', h('strong', {}, 'black keys'), ' first. They come in groups of ',
+      h('span', { class: 'grp grp2' }, 'two'), ' and ', h('span', { class: 'grp grp3' }, 'three'), ', over and over, all along the piano.'),
+    keyExplorer(),
+    h('div', { class: 'card' },
+      h('h2', {}, '🧭 Finding your way'),
+      h('ul', {},
+        h('li', {}, 'The white keys use only seven letters: A B C D E F G. After G it starts again with ', h('strong', {}, 'A'), '. So the key after G is A, and the next is B.'),
+        h('li', {}, 'To the right the notes get higher, to the left lower.'),
+        h('li', {}, h('strong', {}, 'Middle C'), ' is the third C from the left on a 61-key piano such as the Roland E-X10.'),
+        h('li', {}, 'Learn C and F first (left of the two, left of the three). From there, count one or two keys to any other.'))),
+    h('h2', {}, 'Now find them yourself'),
+    h('p', { class: 'muted' }, 'No names this time. Play the key on your piano (any octave), or tap it below.'),
   ], () => {
     const name = (last = pick(WHITE, last));
     return {
       prompt: h('div', { style: 'font-size:2.4rem;font-weight:800;text-align:center' }, `Find ${name}`),
       check: (m) => pitchClassName(midiToNote(m)) === name,
       target: noteToMidi(`${name}4`),
-      answerText: `That was ${name}.`,
+      answerText: `${name} is ${KEY_RULES[name as Letter].rule}.`,
     };
   }, kb).cleanup;
 }
