@@ -18,7 +18,7 @@ is a development check; nothing is copied from those files.
 
 Result: 23 of the 29 new pieces, and all the earlier songs except London
 Bridge (close variants only) and Für Elise (not in the collections), match a
-published tune. Not confirmed this way: Go Tell Aunt Rhody, Spring, the Canon,
+published tune (Jasmine Flower in a close variant). Not confirmed this way: Go Tell Aunt Rhody, Spring, the Canon,
 the Mountain King, the Bridal Chorus and Eine kleine Nachtmusik (the last two
 agree with web sources for their opening notes).
 
